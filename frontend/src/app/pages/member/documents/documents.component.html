@@ -1,0 +1,16 @@
+<app-page-header title="My Documents" subtitle="Documents on file with Mwanga Comforts."></app-page-header>
+
+<div class="doc-grid" *ngIf="documents().length; else empty">
+  <div class="doc-tile" *ngFor="let d of documents()">
+    <div class="doc-tile__icon">▤</div>
+    <div class="doc-tile__body">
+      <strong>{{ d.name }}</strong>
+      <span>Uploaded {{ d.uploadedDate }}</span>
+    </div>
+    <a [href]="d.fileUrl" class="btn btn-sm btn-outline">View</a>
+  </div>
+</div>
+
+<ng-template #empty>
+  <app-empty-state title="No documents on file" message="Documents you submit during registration or a claim will appear here."></app-empty-state>
+</ng-template>

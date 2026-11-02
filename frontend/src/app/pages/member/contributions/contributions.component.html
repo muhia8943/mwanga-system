@@ -1,0 +1,23 @@
+<app-page-header title="Contributions" subtitle="Your monthly contribution history.">
+  <a routerLink="/member/make-payment" class="btn btn-primary">Make a Payment</a>
+</app-page-header>
+
+<div class="card" *ngIf="contributions().length; else empty">
+  <table class="contrib-table">
+    <thead>
+      <tr><th>Period</th><th>Amount</th><th>Due Date</th><th>Paid Date</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of contributions()">
+        <td>{{ c.period }}</td>
+        <td>Ksh {{ c.amount }}</td>
+        <td>{{ c.dueDate }}</td>
+        <td>{{ c.paidDate || '—' }}</td>
+        <td><app-status-badge [status]="c.status"></app-status-badge></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<ng-template #empty>
+  <app-empty-state title="No contribution history" message="Your contribution records will appear here once you make a payment."></app-empty-state>
+</ng-template>

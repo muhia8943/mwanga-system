@@ -1,0 +1,6 @@
+<div class="toast-stack">
+  <div class="toast" *ngFor="let t of notify.toasts()" [class]="'toast--' + t.variant">
+    <span>{{ t.message }}</span>
+    <button (click)="notify.dismiss(t.id)" aria-label="Dismiss">&times;</button>
+  </div>
+</div>

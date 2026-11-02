@@ -1,0 +1,77 @@
+<app-page-header [title]="member()?.fullName ?? 'Member'" subtitle="{{ member()?.memberNumber }} — {{ member()?.planName }}">
+  <a routerLink="/admin/members" class="btn btn-outline">← Back to Members</a>
+</app-page-header>
+
+<div *ngIf="member() as m">
+  <div class="action-bar">
+    <app-status-badge [status]="m.status"></app-status-badge>
+    <button class="btn btn-sm btn-primary" (click)="requestStatusChange('active')" *ngIf="m.status !== 'active'">Activate</button>
+    <button class="btn btn-sm btn-outline" (click)="requestStatusChange('suspended')" *ngIf="m.status !== 'suspended'">Suspend</button>
+    <button class="btn btn-sm btn-danger" (click)="requestStatusChange('lapsed')" *ngIf="m.status !== 'lapsed'">Mark Lapsed</button>
+  </div>
+
+  <div class="detail-grid">
+    <div class="card">
+      <h3>Member Details</h3>
+      <div class="info-row"><span>Phone</span><strong>{{ m.phone }}</strong></div>
+      <div class="info-row"><span>Email</span><strong>{{ m.email }}</strong></div>
+      <div class="info-row"><span>ID Number</span><strong>{{ m.idNumber }}</strong></div>
+      <div class="info-row"><span>Gender</span><strong>{{ m.gender }}</strong></div>
+      <div class="info-row"><span>Marital Status</span><strong>{{ m.maritalStatus }}</strong></div>
+      <div class="info-row"><span>Village/Town</span><strong>{{ m.villageOrTown }}</strong></div>
+      <div class="info-row"><span>Grade</span><strong>{{ m.grade }}</strong></div>
+      <div class="info-row"><span>Joined</span><strong>{{ m.joinedDate }}</strong></div>
+      <div class="info-row"><span>Balance</span><strong>Ksh {{ m.balance | number }}</strong></div>
+      <div class="info-row" *ngIf="agent() as a"><span>Registered By</span><strong>{{ a.fullName }}</strong></div>
+    </div>
+
+    <div class="card">
+      <h3>Family Members</h3>
+      <div class="row" *ngFor="let f of m.familyMembers">
+        <span>{{ f.fullName }}</span>
+        <span class="caps">{{ f.relationship }}</span>
+        <span>{{ f.dateOfBirth }}</span>
+      </div>
+      <app-empty-state *ngIf="!m.familyMembers.length" title="No dependants" message=""></app-empty-state>
+    </div>
+
+    <div class="card">
+      <h3>Contribution History</h3>
+      <div class="row" *ngFor="let c of contributions()">
+        <span>{{ c.period }}</span>
+        <span>Ksh {{ c.amount }}</span>
+        <app-status-badge [status]="c.status"></app-status-badge>
+      </div>
+      <app-empty-state *ngIf="!contributions().length" title="No contributions yet" message=""></app-empty-state>
+    </div>
+
+    <div class="card">
+      <h3>Claims</h3>
+      <div class="row" *ngFor="let c of claims()">
+        <span>{{ c.claimNumber }}</span>
+        <span>Ksh {{ c.amountRequested | number }}</span>
+        <app-status-badge [status]="c.status"></app-status-badge>
+      </div>
+      <app-empty-state *ngIf="!claims().length" title="No claims filed" message=""></app-empty-state>
+    </div>
+
+    <div class="card">
+      <h3>Documents</h3>
+      <div class="row" *ngFor="let d of documents()">
+        <span>{{ d.name }}</span>
+        <span class="caps">{{ d.type.replace('_', ' ') }}</span>
+        <span>{{ d.uploadedDate }}</span>
+      </div>
+      <app-empty-state *ngIf="!documents().length" title="No documents on file" message=""></app-empty-state>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  [open]="confirmOpen()"
+  title="Update Member Status"
+  message="Are you sure you want to change this member's status?"
+  confirmLabel="Confirm"
+  (confirmed)="confirmStatusChange()"
+  (cancelled)="confirmOpen.set(false)">
+</app-confirm-dialog>

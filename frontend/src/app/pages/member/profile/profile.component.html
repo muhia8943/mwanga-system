@@ -1,0 +1,48 @@
+<app-page-header title="My Profile" subtitle="Manage your personal details on file with Mwanga Comforts.">
+  <button class="btn btn-outline" *ngIf="!editing()" (click)="toggleEdit()">Edit Profile</button>
+  <button class="btn btn-primary" *ngIf="editing()" (click)="save()">Save Changes</button>
+</app-page-header>
+
+<div class="card profile-card">
+  <div class="profile-card__avatar">{{ member.fullName.charAt(0) }}</div>
+
+  <form class="form-row">
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" [(ngModel)]="member.fullName" name="fullName" [disabled]="!editing()">
+    </div>
+    <div class="field">
+      <label>Member Number</label>
+      <input type="text" [value]="member.memberNumber" disabled>
+    </div>
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" [(ngModel)]="member.email" name="email" [disabled]="!editing()">
+    </div>
+    <div class="field">
+      <label>Phone Number</label>
+      <input type="tel" [(ngModel)]="member.phone" name="phone" [disabled]="!editing()">
+    </div>
+    <div class="field">
+      <label>National ID Number</label>
+      <input type="text" [value]="member.idNumber" disabled>
+    </div>
+    <div class="field">
+      <label>Date of Birth</label>
+      <input type="date" [value]="member.dateOfBirth" disabled>
+    </div>
+    <div class="field">
+      <label>Marital Status</label>
+      <select [(ngModel)]="member.maritalStatus" name="maritalStatus" [disabled]="!editing()">
+        <option>Single</option>
+        <option>Married</option>
+        <option>Widowed</option>
+        <option>Divorced</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Village / Town</label>
+      <input type="text" [(ngModel)]="member.villageOrTown" name="villageOrTown" [disabled]="!editing()">
+    </div>
+  </form>
+</div>

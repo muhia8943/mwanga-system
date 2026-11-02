@@ -1,0 +1,59 @@
+<app-page-header title="Payment Tracking" subtitle="Record and monitor contributions collected from your members.">
+  <button class="btn btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Close' : '+ Record Payment' }}</button>
+</app-page-header>
+
+<div class="summary-row">
+  <div class="card summary"><span class="label">Total Collected</span><strong>Ksh {{ totalCollected() | number }}</strong></div>
+  <div class="card summary"><span class="label">Pending Confirmation</span><strong>{{ pendingCount() }}</strong></div>
+  <div class="card summary"><span class="label">My Members</span><strong>{{ myMembers().length }}</strong></div>
+</div>
+
+<div class="card form-card" *ngIf="showForm()">
+  <h3>Record a Payment</h3>
+  <div class="form-row">
+    <div class="field">
+      <label>Member</label>
+      <select [(ngModel)]="form.memberId">
+        <option value="" disabled>Select member</option>
+        <option *ngFor="let m of myMembers()" [value]="m.id">{{ m.fullName }} — {{ m.memberNumber }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Amount (Ksh)</label>
+      <input type="number" [(ngModel)]="form.amount" min="1" />
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="field">
+      <label>Method</label>
+      <select [(ngModel)]="form.method">
+        <option value="mpesa">M-Pesa</option>
+        <option value="bank">Bank Transfer</option>
+        <option value="cash">Cash</option>
+      </select>
+    </div>
+    <div class="field" *ngIf="form.method === 'mpesa'">
+      <label>M-Pesa Code</label>
+      <input type="text" [(ngModel)]="form.mpesaCode" placeholder="e.g. QU1AJS34HS" />
+    </div>
+  </div>
+  <button class="btn btn-primary" (click)="recordPayment()">Save Payment</button>
+</div>
+
+<div class="card">
+  <app-search-bar placeholder="Search by member name..." (valueChange)="search.set($event)"></app-search-bar>
+  <table class="plain-table">
+    <thead><tr><th>Member</th><th>Amount</th><th>Method</th><th>Reference</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let p of payments()">
+        <td>{{ p.memberName }}</td>
+        <td>Ksh {{ p.amount | number }}</td>
+        <td class="caps">{{ p.method }}</td>
+        <td>{{ p.mpesaCode || '—' }}</td>
+        <td>{{ p.date }}</td>
+        <td><app-status-badge [status]="p.status"></app-status-badge></td>
+      </tr>
+    </tbody>
+  </table>
+  <app-empty-state *ngIf="!payments().length" title="No payments found" message="Try a different search term."></app-empty-state>
+</div>

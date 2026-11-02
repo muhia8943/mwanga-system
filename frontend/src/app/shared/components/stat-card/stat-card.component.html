@@ -1,0 +1,10 @@
+<div class="stat-card" [class]="'stat-card--' + accent">
+  <div class="stat-card__icon">{{ icon }}</div>
+  <div class="stat-card__body">
+    <span class="stat-card__value">{{ value }}</span>
+    <span class="stat-card__label">{{ label }}</span>
+    <span class="stat-card__trend" *ngIf="trend" [class.up]="trend === 'up'" [class.down]="trend === 'down'">
+      {{ trend === 'up' ? '▲' : '▼' }} {{ trendLabel }}
+    </span>
+  </div>
+</div>

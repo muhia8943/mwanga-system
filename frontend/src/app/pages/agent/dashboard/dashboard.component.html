@@ -1,0 +1,26 @@
+<app-page-header title="Welcome back, {{ agent()?.fullName }}" subtitle="Here's how your field activity looks.">
+  <a routerLink="/agent/register-member" class="btn btn-primary">+ Register Member</a>
+</app-page-header>
+
+<div class="stat-grid">
+  <app-stat-card label="Assigned Members" [value]="agent()?.assignedMemberCount ?? 0" icon="◉"></app-stat-card>
+  <app-stat-card label="Total Collected" [value]="'Ksh ' + (totalCollected() | number)" icon="◐" accent="gold"></app-stat-card>
+  <app-stat-card label="Pending Registrations" [value]="pendingMembers().length" icon="◍" accent="danger"></app-stat-card>
+  <app-stat-card label="Performance Score" [value]="(agent()?.performanceScore ?? 0) + '%'" icon="▲" accent="success"></app-stat-card>
+</div>
+
+<div class="card">
+  <div class="card__head">
+    <h3>Recently Registered Members</h3>
+    <a routerLink="/agent/assigned-members">View all →</a>
+  </div>
+  <div class="member-row member-row--head">
+    <span>Name</span><span>Member No.</span><span>Plan</span><span>Status</span>
+  </div>
+  <div class="member-row" *ngFor="let m of recentMembers()">
+    <span>{{ m.fullName }}</span>
+    <span>{{ m.memberNumber }}</span>
+    <span>{{ m.planName }}</span>
+    <span><app-status-badge [status]="m.status"></app-status-badge></span>
+  </div>
+</div>

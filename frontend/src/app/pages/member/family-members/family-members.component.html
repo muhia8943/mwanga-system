@@ -1,0 +1,33 @@
+<app-page-header title="Family Members" subtitle="Manage dependants covered under your membership.">
+  <button class="btn btn-primary" (click)="addMember()">+ Add Dependant</button>
+</app-page-header>
+
+<div class="card" *ngIf="familyMembers().length; else empty">
+  <div class="family-row family-row--head">
+    <span>Name</span><span>Relationship</span><span>Date of Birth</span><span>ID No.</span><span></span>
+  </div>
+  <div class="family-row" *ngFor="let f of familyMembers()">
+    <span>{{ f.fullName }}</span>
+    <span>{{ f.relationship | titlecase }}</span>
+    <span>{{ f.dateOfBirth }}</span>
+    <span>{{ f.idNumber || '—' }}</span>
+    <span class="family-row__actions">
+      <button class="btn btn-sm btn-outline" (click)="editMember(f.id)">Edit</button>
+      <button class="btn btn-sm btn-danger" (click)="askDelete(f.id)">Remove</button>
+    </span>
+  </div>
+</div>
+
+<ng-template #empty>
+  <app-empty-state title="No dependants added" message="Add a family member to cover them under your membership plan." actionLabel="+ Add Dependant"></app-empty-state>
+</ng-template>
+
+<app-confirm-dialog
+  [open]="confirmOpen()"
+  title="Remove this family member?"
+  message="This dependant will no longer be covered under your membership."
+  confirmLabel="Remove"
+  [danger]="true"
+  (confirmed)="confirmDelete()"
+  (cancelled)="confirmOpen.set(false)">
+</app-confirm-dialog>

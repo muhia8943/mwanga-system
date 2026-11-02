@@ -1,0 +1,30 @@
+<app-page-header title="Claims" subtitle="Review and process member claims across the platform."></app-page-header>
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-bar placeholder="Search by member or claim number..." (valueChange)="search.set($event)"></app-search-bar>
+    <div class="filter-chips">
+      <button class="chip" [class.active]="statusFilter() === 'all'" (click)="statusFilter.set('all')">All</button>
+      <button class="chip" [class.active]="statusFilter() === 'submitted'" (click)="statusFilter.set('submitted')">Submitted</button>
+      <button class="chip" [class.active]="statusFilter() === 'under_review'" (click)="statusFilter.set('under_review')">Under Review</button>
+      <button class="chip" [class.active]="statusFilter() === 'approved'" (click)="statusFilter.set('approved')">Approved</button>
+      <button class="chip" [class.active]="statusFilter() === 'rejected'" (click)="statusFilter.set('rejected')">Rejected</button>
+      <button class="chip" [class.active]="statusFilter() === 'paid'" (click)="statusFilter.set('paid')">Paid</button>
+    </div>
+  </div>
+
+  <table class="plain-table">
+    <thead><tr><th>Claim #</th><th>Member</th><th>Type</th><th>Requested</th><th>Submitted</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let c of claims()" (click)="openClaim(c.id)">
+        <td>{{ c.claimNumber }}</td>
+        <td>{{ c.memberName }}</td>
+        <td class="caps">{{ c.type }}</td>
+        <td>Ksh {{ c.amountRequested | number }}</td>
+        <td>{{ c.submittedDate }}</td>
+        <td><app-status-badge [status]="c.status"></app-status-badge></td>
+      </tr>
+    </tbody>
+  </table>
+  <app-empty-state *ngIf="!claims().length" title="No claims found" message="Try a different search or filter."></app-empty-state>
+</div>

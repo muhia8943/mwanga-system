@@ -1,0 +1,5 @@
+<div class="pagination" *ngIf="totalPages() > 1">
+  <button class="btn btn-sm btn-outline" [disabled]="page === 1" (click)="goTo(page - 1)">Prev</button>
+  <span class="pagination__info">Page {{ page }} of {{ totalPages() }}</span>
+  <button class="btn btn-sm btn-outline" [disabled]="page === totalPages()" (click)="goTo(page + 1)">Next</button>
+</div>

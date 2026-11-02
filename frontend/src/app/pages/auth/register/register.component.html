@@ -1,0 +1,45 @@
+<div class="auth-card">
+  <h2>Create Your Account</h2>
+  <p class="auth-card__sub">Register as a new Mwanga Comforts member.</p>
+
+  <form (ngSubmit)="submit()" #form="ngForm">
+    <div class="field">
+      <label for="fullName">Full Name</label>
+      <input id="fullName" type="text" name="fullName" [(ngModel)]="fullName" required placeholder="Full name">
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" name="email" [(ngModel)]="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="phone">Phone Number</label>
+        <input id="phone" type="tel" name="phone" [(ngModel)]="phone" required placeholder="07XX XXX XXX">
+      </div>
+    </div>
+    <div class="field">
+      <label for="idNumber">National ID Number</label>
+      <input id="idNumber" type="text" name="idNumber" [(ngModel)]="idNumber" required placeholder="National ID number">
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" [(ngModel)]="password" required placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirm Password</label>
+        <input id="confirmPassword" type="password" name="confirmPassword" [(ngModel)]="confirmPassword" required placeholder="••••••••">
+      </div>
+    </div>
+
+    <p class="field error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+
+    <button class="btn btn-primary" type="submit" style="width:100%" [disabled]="form.invalid || submitting()">
+      {{ submitting() ? 'Creating account…' : 'Create Account' }}
+    </button>
+  </form>
+
+  <div class="auth-card__links">
+    <span>Already have an account? <a routerLink="/auth/login">Sign in</a></span>
+  </div>
+</div>

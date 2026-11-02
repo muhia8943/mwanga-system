@@ -1,0 +1,14 @@
+.file-upload {
+  display: block;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  padding: 18px;
+  text-align: center;
+  background: var(--cream);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.file-upload input { display: none; }
+.file-name { font-size: 0.8rem; color: var(--burgundy); font-weight: bold; margin-top: 6px; display: block; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }

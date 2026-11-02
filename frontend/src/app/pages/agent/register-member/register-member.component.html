@@ -1,0 +1,87 @@
+<app-page-header title="Register New Member" subtitle="Capture a new member's details during a field visit."></app-page-header>
+
+<div class="card">
+  <form (ngSubmit)="submit()" #form="ngForm">
+    <h3>Package &amp; Membership</h3>
+    <div class="form-row">
+      <div class="field">
+        <label for="planId">Cover Plan</label>
+        <select id="planId" name="planId" [(ngModel)]="planId" required>
+          <option value="" disabled selected>Select a plan</option>
+          <option *ngFor="let p of plans" [value]="p.id">{{ p.name }}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="grade">Membership Grade</label>
+        <select id="grade" name="grade" [(ngModel)]="grade" required [disabled]="!planId">
+          <option value="" disabled selected>Select grade</option>
+          <option *ngFor="let r of selectedPlanRates()" [value]="r.grade">{{ r.label }} — Ksh {{ r.monthlyAmount }}/mo</option>
+        </select>
+      </div>
+    </div>
+
+    <h3>Primary Member Details</h3>
+    <div class="form-row">
+      <div class="field">
+        <label for="fullName">Full Name</label>
+        <input id="fullName" type="text" name="fullName" [(ngModel)]="fullName" required placeholder="Full name">
+      </div>
+      <div class="field">
+        <label for="dateOfBirth">Date of Birth</label>
+        <input id="dateOfBirth" type="date" name="dateOfBirth" [(ngModel)]="dateOfBirth" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="gender">Gender</label>
+        <select id="gender" name="gender" [(ngModel)]="gender" required>
+          <option value="" disabled selected>Select</option>
+          <option>Male</option>
+          <option>Female</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="idNumber">National ID Number</label>
+        <input id="idNumber" type="text" name="idNumber" [(ngModel)]="idNumber" required placeholder="National ID number">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="phone">Phone Number</label>
+        <input id="phone" type="tel" name="phone" [(ngModel)]="phone" required placeholder="07XX XXX XXX">
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" name="email" [(ngModel)]="email" placeholder="you@example.com">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="maritalStatus">Marital Status</label>
+        <select id="maritalStatus" name="maritalStatus" [(ngModel)]="maritalStatus">
+          <option value="" disabled selected>Select</option>
+          <option>Single</option>
+          <option>Married</option>
+          <option>Widowed</option>
+          <option>Divorced</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="villageOrTown">Village / Town</label>
+        <input id="villageOrTown" type="text" name="villageOrTown" [(ngModel)]="villageOrTown" placeholder="Village or town">
+      </div>
+    </div>
+
+    <h3>Registration Fee</h3>
+    <div class="field">
+      <label for="mpesaCode">M-Pesa Payment Code (Ksh 200 Registration Fee)</label>
+      <input id="mpesaCode" type="text" name="mpesaCode" [(ngModel)]="mpesaCode" required placeholder="e.g. QU1AJS34HS">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || submitting()">
+        {{ submitting() ? 'Registering…' : 'Register Member' }}
+      </button>
+    </div>
+  </form>
+</div>

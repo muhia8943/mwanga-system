@@ -1,0 +1,47 @@
+<app-page-header [title]="isEdit ? 'Edit Plan' : 'New Plan'" subtitle="Configure plan details and grade-based monthly rates.">
+  <a routerLink="/admin/plans" class="btn btn-outline">← Back to Plans</a>
+</app-page-header>
+
+<div class="card">
+  <div class="form-row">
+    <div class="field">
+      <label>Plan Name</label>
+      <input type="text" [(ngModel)]="name" />
+    </div>
+    <div class="field">
+      <label>Type</label>
+      <select [(ngModel)]="type">
+        <option value="afya">Afya</option>
+        <option value="farewell">Farewell</option>
+        <option value="hybrid">Hybrid</option>
+        <option value="masomo">Masomo</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label>Description</label>
+    <textarea rows="2" [(ngModel)]="description"></textarea>
+  </div>
+  <div class="form-row">
+    <div class="field">
+      <label>Max Compensation (Ksh)</label>
+      <input type="number" [(ngModel)]="maxCompensation" min="0" />
+    </div>
+    <div class="field checkbox-field">
+      <label><input type="checkbox" [(ngModel)]="isActive" /> Plan is active</label>
+    </div>
+  </div>
+
+  <h3>Grade Rates</h3>
+  <div class="grade-row" *ngFor="let g of gradeRates(); let i = index">
+    <input type="text" [(ngModel)]="g.grade" placeholder="Grade code" class="grade-code" />
+    <input type="text" [(ngModel)]="g.label" placeholder="Label" class="grade-label" />
+    <input type="number" [(ngModel)]="g.monthlyAmount" placeholder="Ksh/month" class="grade-amount" />
+    <button type="button" class="btn btn-sm btn-outline" (click)="removeGrade(i)">Remove</button>
+  </div>
+  <button type="button" class="btn btn-sm btn-outline" (click)="addGrade()">+ Add Grade</button>
+
+  <div class="actions">
+    <button class="btn btn-primary" (click)="save()">{{ isEdit ? 'Save Changes' : 'Create Plan' }}</button>
+  </div>
+</div>

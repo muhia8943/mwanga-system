@@ -1,0 +1,13 @@
+.m-row {
+  display: grid; grid-template-columns: 1.3fr 1fr 1.2fr 1fr 1fr;
+  gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line);
+  font-size: 0.88rem; cursor: pointer; transition: background 0.2s ease;
+}
+.m-row:hover { background: var(--cream-alt); }
+.m-row:last-child { border-bottom: none; }
+.m-row--head { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); font-weight: bold; cursor: default; }
+.m-row--head:hover { background: none; }
+@media (max-width: 800px) {
+  .m-row { grid-template-columns: 1fr; gap: 4px; }
+  .m-row--head { display: none; }
+}

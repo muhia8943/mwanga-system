@@ -1,0 +1,16 @@
+.family-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr 1.2fr;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.family-row:last-child { border-bottom: none; }
+.family-row--head { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); font-weight: bold; }
+.family-row__actions { display: flex; gap: 8px; justify-content: flex-end; }
+@media (max-width: 760px) {
+  .family-row { grid-template-columns: 1fr; gap: 4px; }
+  .family-row--head { display: none; }
+}

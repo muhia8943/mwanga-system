@@ -1,0 +1,44 @@
+<app-page-header
+  [title]="isEditMode() ? 'Edit Family Member' : 'Add Family Member'"
+  subtitle="Register a dependant to be covered under your membership.">
+</app-page-header>
+
+<div class="card">
+  <form (ngSubmit)="save()" #form="ngForm">
+    <div class="form-row">
+      <div class="field">
+        <label for="fullName">Full Name</label>
+        <input id="fullName" type="text" name="fullName" [(ngModel)]="fullName" required placeholder="Full name">
+      </div>
+      <div class="field">
+        <label for="relationship">Relationship</label>
+        <select id="relationship" name="relationship" [(ngModel)]="relationship" required>
+          <option value="spouse">Spouse</option>
+          <option value="child">Child</option>
+          <option value="parent">Parent</option>
+          <option value="sibling">Sibling</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="dateOfBirth">Date of Birth</label>
+        <input id="dateOfBirth" type="date" name="dateOfBirth" [(ngModel)]="dateOfBirth" required>
+      </div>
+      <div class="field">
+        <label for="idNumber">ID Number (if applicable)</label>
+        <input id="idNumber" type="text" name="idNumber" [(ngModel)]="idNumber" placeholder="National ID number">
+      </div>
+    </div>
+    <div class="field">
+      <label for="mobileNumber">Mobile Number (if applicable)</label>
+      <input id="mobileNumber" type="tel" name="mobileNumber" [(ngModel)]="mobileNumber" placeholder="07XX XXX XXX">
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-outline" (click)="cancel()">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Save Family Member</button>
+    </div>
+  </form>
+</div>

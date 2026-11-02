@@ -1,0 +1,20 @@
+<app-page-header title="Claims" subtitle="Track claims you've submitted.">
+  <a routerLink="/member/claims/new" class="btn btn-primary">+ Submit a Claim</a>
+</app-page-header>
+
+<div class="card" *ngIf="claims().length; else empty">
+  <div class="claim-row claim-row--head">
+    <span>Claim No.</span><span>Type</span><span>Amount</span><span>Submitted</span><span>Status</span>
+  </div>
+  <div class="claim-row" *ngFor="let c of claims()" (click)="openClaim(c.id)">
+    <span>{{ c.claimNumber }}</span>
+    <span>{{ c.type | titlecase }}</span>
+    <span>Ksh {{ c.amountRequested | number }}</span>
+    <span>{{ c.submittedDate }}</span>
+    <span><app-status-badge [status]="c.status"></app-status-badge></span>
+  </div>
+</div>
+
+<ng-template #empty>
+  <app-empty-state title="No claims yet" message="Submit a claim when you need to draw on your cover." actionLabel="+ Submit a Claim"></app-empty-state>
+</ng-template>

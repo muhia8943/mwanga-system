@@ -1,0 +1,16 @@
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+.card__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.card__head h3 { font-size: 1rem; }
+.card__head a { font-size: 0.84rem; font-weight: bold; }
+.member-row {
+  display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 1fr;
+  gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); font-size: 0.88rem;
+}
+.member-row:last-child { border-bottom: none; }
+.member-row--head { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); font-weight: bold; }
+@media (max-width: 980px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) {
+  .member-row { grid-template-columns: 1fr; gap: 4px; }
+  .member-row--head { display: none; }
+}
+@media (max-width: 560px) { .stat-grid { grid-template-columns: 1fr; } }

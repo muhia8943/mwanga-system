@@ -1,0 +1,37 @@
+<app-page-header [title]="member()?.fullName ?? 'Member'" subtitle="{{ member()?.memberNumber }} — {{ member()?.planName }}">
+  <a routerLink="/agent/assigned-members" class="btn btn-outline">← Back to Members</a>
+</app-page-header>
+
+<div class="detail-grid" *ngIf="member() as m">
+  <div class="card">
+    <h3>Member Details</h3>
+    <div class="info-row"><span>Phone</span><strong>{{ m.phone }}</strong></div>
+    <div class="info-row"><span>Email</span><strong>{{ m.email }}</strong></div>
+    <div class="info-row"><span>ID Number</span><strong>{{ m.idNumber }}</strong></div>
+    <div class="info-row"><span>Village/Town</span><strong>{{ m.villageOrTown }}</strong></div>
+    <div class="info-row"><span>Grade</span><strong>{{ m.grade }}</strong></div>
+    <div class="info-row"><span>Joined</span><strong>{{ m.joinedDate }}</strong></div>
+    <div class="info-row"><span>Balance</span><strong>Ksh {{ m.balance | number }}</strong></div>
+    <div class="info-row"><span>Status</span><app-status-badge [status]="m.status"></app-status-badge></div>
+  </div>
+
+  <div class="card">
+    <h3>Contribution History</h3>
+    <div class="row" *ngFor="let c of contributions()">
+      <span>{{ c.period }}</span>
+      <span>Ksh {{ c.amount }}</span>
+      <app-status-badge [status]="c.status"></app-status-badge>
+    </div>
+    <app-empty-state *ngIf="!contributions().length" title="No contributions yet" message=""></app-empty-state>
+  </div>
+
+  <div class="card">
+    <h3>Claims</h3>
+    <div class="row" *ngFor="let c of claims()">
+      <span>{{ c.claimNumber }}</span>
+      <span>Ksh {{ c.amountRequested | number }}</span>
+      <app-status-badge [status]="c.status"></app-status-badge>
+    </div>
+    <app-empty-state *ngIf="!claims().length" title="No claims filed" message=""></app-empty-state>
+  </div>
+</div>

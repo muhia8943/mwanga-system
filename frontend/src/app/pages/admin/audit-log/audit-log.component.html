@@ -1,0 +1,27 @@
+<app-page-header title="Audit Log" subtitle="A record of significant actions taken across the platform."></app-page-header>
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-bar placeholder="Search by actor, action or target..." (valueChange)="search.set($event)"></app-search-bar>
+    <div class="filter-chips">
+      <button class="chip" [class.active]="roleFilter() === 'all'" (click)="roleFilter.set('all')">All</button>
+      <button class="chip" [class.active]="roleFilter() === 'admin'" (click)="roleFilter.set('admin')">Admin</button>
+      <button class="chip" [class.active]="roleFilter() === 'agent'" (click)="roleFilter.set('agent')">Agent</button>
+      <button class="chip" [class.active]="roleFilter() === 'member'" (click)="roleFilter.set('member')">Member</button>
+    </div>
+  </div>
+
+  <table class="plain-table">
+    <thead><tr><th>Actor</th><th>Role</th><th>Action</th><th>Target</th><th>Timestamp</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let e of entries()">
+        <td>{{ e.actor }}</td>
+        <td class="caps">{{ e.actorRole }}</td>
+        <td>{{ e.action }}</td>
+        <td>{{ e.target }}</td>
+        <td>{{ e.timestamp | date:'medium' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <app-empty-state *ngIf="!entries().length" title="No activity found" message="Try a different search or filter."></app-empty-state>
+</div>

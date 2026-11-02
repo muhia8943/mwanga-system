@@ -1,0 +1,14 @@
+.empty-state {
+  text-align: center;
+  padding: 56px 24px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.empty-state__icon {
+  font-size: 2rem;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.empty-state h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.empty-state p { font-size: 0.88rem; max-width: 380px; margin: 0 auto 16px; }

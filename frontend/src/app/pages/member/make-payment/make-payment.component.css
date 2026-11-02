@@ -1,0 +1,9 @@
+.payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.card h3 { font-size: 1rem; margin-bottom: 18px; }
+.pay-row {
+  display: flex; justify-content: space-between;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+.hint { font-size: 0.82rem; margin-top: 16px; }
+@media (max-width: 900px) { .payment-grid { grid-template-columns: 1fr; } }

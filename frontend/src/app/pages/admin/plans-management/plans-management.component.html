@@ -1,0 +1,26 @@
+<app-page-header title="Membership Plans" subtitle="Manage plan types, grades and monthly rates.">
+  <a routerLink="/admin/plans/new" class="btn btn-primary">+ New Plan</a>
+</app-page-header>
+
+<div class="plans-grid">
+  <div class="card plan-card" *ngFor="let p of data.plans">
+    <div class="plan-top">
+      <div>
+        <h3>{{ p.name }}</h3>
+        <span class="type">{{ p.type }}</span>
+      </div>
+      <app-status-badge [status]="p.isActive ? 'active' : 'suspended'"></app-status-badge>
+    </div>
+    <p class="desc">{{ p.description }}</p>
+    <div class="rates">
+      <div class="rate-row" *ngFor="let g of p.gradeRates">
+        <span>{{ g.label }}</span>
+        <strong>Ksh {{ g.monthlyAmount }}/mo</strong>
+      </div>
+    </div>
+    <div class="plan-footer">
+      <span>Max Compensation: Ksh {{ p.maxCompensation | number }}</span>
+      <a [routerLink]="['/admin/plans', p.id, 'edit']" class="btn btn-sm btn-outline">Edit</a>
+    </div>
+  </div>
+</div>

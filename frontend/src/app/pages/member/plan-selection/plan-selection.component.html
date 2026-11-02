@@ -1,0 +1,29 @@
+<app-page-header title="Plan & Membership" subtitle="View your current plan or request a change."></app-page-header>
+
+<div class="plan-grid">
+  <div class="plan-tile" *ngFor="let plan of plans" [class.current]="isCurrentPlan(plan.id)">
+    <div class="plan-tile__head">
+      <h3>{{ plan.name }}</h3>
+      <span class="plan-tile__tag" *ngIf="isCurrentPlan(plan.id)">Your Plan</span>
+    </div>
+    <p>{{ plan.description }}</p>
+    <div class="plan-tile__meta">
+      <span>Max Compensation</span>
+      <strong>Ksh {{ plan.maxCompensation | number }}</strong>
+    </div>
+    <ul class="plan-tile__rates">
+      <li *ngFor="let rate of plan.gradeRates">
+        <span>{{ rate.label }}</span>
+        <strong>Ksh {{ rate.monthlyAmount }}/mo</strong>
+      </li>
+    </ul>
+    <button
+      class="btn"
+      [class.btn-outline]="!isCurrentPlan(plan.id)"
+      [class.btn-primary]="isCurrentPlan(plan.id)"
+      [disabled]="isCurrentPlan(plan.id)"
+      (click)="selectPlan(plan.name)">
+      {{ isCurrentPlan(plan.id) ? 'Current Plan' : 'Request Switch' }}
+    </button>
+  </div>
+</div>

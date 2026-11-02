@@ -1,0 +1,19 @@
+<app-page-header title="Follow-ups" subtitle="Members needing attention — overdue balances, pending approvals and reminders."></app-page-header>
+
+<div class="summary-row">
+  <div class="card summary"><span class="label">Needs Follow-up</span><strong>{{ followUps().length }}</strong></div>
+  <div class="card summary"><span class="label">Overdue</span><strong class="danger">{{ overdueCount() }}</strong></div>
+</div>
+
+<div class="card">
+  <div class="follow-item" *ngFor="let f of followUps()" [routerLink]="['/agent/assigned-members', f.memberId]">
+    <div class="who">
+      <strong>{{ f.memberName }}</strong>
+      <span>{{ f.memberNumber }}</span>
+    </div>
+    <div class="reason">{{ f.reason }}</div>
+    <div class="amount" *ngIf="f.amount">Ksh {{ f.amount | number }}</div>
+    <app-status-badge [status]="f.urgency === 'overdue' ? 'overdue' : 'due'"></app-status-badge>
+  </div>
+  <app-empty-state *ngIf="!followUps().length" title="All caught up" message="None of your members need follow-up right now."></app-empty-state>
+</div>

@@ -1,0 +1,8 @@
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.card h3 { font-size: 1rem; margin-bottom: 16px; }
+.bar-row { display: grid; grid-template-columns: 160px 1fr 50px; align-items: center; gap: 12px; margin-bottom: 14px; }
+.bar-label { font-size: 0.84rem; color: var(--ink-soft); }
+.bar-track { height: 8px; background: var(--cream-alt); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--burgundy)); border-radius: 4px; }
+.bar-value { font-size: 0.82rem; font-weight: 600; text-align: right; }
+@media (max-width: 600px) { .bar-row { grid-template-columns: 1fr; gap: 4px; } .bar-value { text-align: left; } }

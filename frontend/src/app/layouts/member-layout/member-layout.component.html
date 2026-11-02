@@ -1,0 +1,9 @@
+<app-sidebar [links]="links" portalLabel="Member Portal"></app-sidebar>
+<div class="layout-main">
+  <app-topbar></app-topbar>
+  <div class="layout-content">
+    <router-outlet></router-outlet>
+  </div>
+  <app-footer></app-footer>
+</div>
+<app-toast-notification></app-toast-notification>

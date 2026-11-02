@@ -1,0 +1,27 @@
+<app-page-header title="Make a Payment" subtitle="Pay your monthly contribution via M-Pesa."></app-page-header>
+
+<div class="payment-grid">
+  <div class="card">
+    <h3>Paybill Details</h3>
+    <div class="pay-row"><span>Paybill Number</span><strong>880100</strong></div>
+    <div class="pay-row"><span>Account Number</span><strong>231175</strong></div>
+    <p class="hint">Make your M-Pesa payment first, then confirm it below using your transaction code.</p>
+  </div>
+
+  <div class="card">
+    <h3>Confirm Your Payment</h3>
+    <form (ngSubmit)="submit()" #form="ngForm">
+      <div class="field">
+        <label for="amount">Amount Paid (Ksh)</label>
+        <input id="amount" type="number" name="amount" [(ngModel)]="amount" required min="1">
+      </div>
+      <div class="field">
+        <label for="mpesaCode">M-Pesa Transaction Code</label>
+        <input id="mpesaCode" type="text" name="mpesaCode" [(ngModel)]="mpesaCode" required placeholder="e.g. QU1AJS34HS">
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%" [disabled]="form.invalid || submitting()">
+        {{ submitting() ? 'Submitting…' : 'Confirm Payment' }}
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+<app-page-header title="Welcome back, {{ member()?.fullName }}" subtitle="Here's an overview of your membership.">
+  <a routerLink="/member/make-payment" class="btn btn-primary">Make a Payment</a>
+</app-page-header>
+
+<div class="stat-grid">
+  <app-stat-card label="Membership Plan" [value]="member()?.planName ?? '—'" icon="◈"></app-stat-card>
+  <app-stat-card label="Account Balance" [value]="'Ksh ' + (member()?.balance ?? 0)" icon="◐" [accent]="(member()?.balance ?? 0) > 0 ? 'danger' : 'success'"></app-stat-card>
+  <app-stat-card label="Family Members Covered" [value]="member()?.familyMembers?.length ?? 0" icon="◍"></app-stat-card>
+  <app-stat-card label="Active Claims" [value]="claims().length" icon="◆" accent="gold"></app-stat-card>
+</div>
+
+<div class="dashboard-grid">
+  <div class="card">
+    <div class="card__head">
+      <h3>Next Contribution Due</h3>
+    </div>
+    <div *ngIf="nextDue(); else noneDue" class="due-row">
+      <div>
+        <strong>{{ nextDue()?.period }}</strong>
+        <span>Due {{ nextDue()?.dueDate }}</span>
+      </div>
+      <app-status-badge [status]="nextDue()?.status ?? ''"></app-status-badge>
+    </div>
+    <ng-template #noneDue><p>You're all caught up — no pending contributions.</p></ng-template>
+    <a routerLink="/member/contributions" class="card__link">View contribution history →</a>
+  </div>
+
+  <div class="card">
+    <div class="card__head">
+      <h3>Recent Claims</h3>
+    </div>
+    <ul class="claim-list" *ngIf="recentClaims().length; else noClaims">
+      <li *ngFor="let c of recentClaims()">
+        <div>
+          <strong>{{ c.claimNumber }}</strong>
+          <span>{{ c.description }}</span>
+        </div>
+        <app-status-badge [status]="c.status"></app-status-badge>
+      </li>
+    </ul>
+    <ng-template #noClaims><p>You have not submitted any claims yet.</p></ng-template>
+    <a routerLink="/member/claims" class="card__link">View all claims →</a>
+  </div>
+</div>

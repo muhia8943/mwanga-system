@@ -1,0 +1,20 @@
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th *ngFor="let col of columns" [style.width]="col.width">{{ col.label }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of rows; trackBy: trackByFn" (click)="rowClick.emit(row)">
+        <td *ngFor="let col of columns">
+          <ng-container
+            *ngTemplateOutlet="cellTemplate ?? null; context: { row: row, col: col, value: cellValue(row, col.key) }">
+          </ng-container>
+          <ng-container *ngIf="!cellTemplate">{{ cellValue(row, col.key) }}</ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="table-empty" *ngIf="!rows.length">No records to display.</div>
+</div>

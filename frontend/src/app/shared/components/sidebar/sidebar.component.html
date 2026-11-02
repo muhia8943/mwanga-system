@@ -1,0 +1,15 @@
+<aside class="sidebar">
+  <div class="sidebar__brand">
+    <span class="sidebar__logo">M</span>
+    <div>
+      <strong>Mwanga Comforts</strong>
+      <span>{{ portalLabel }}</span>
+    </div>
+  </div>
+  <nav class="sidebar__nav">
+    <a *ngFor="let link of links" [routerLink]="link.path" routerLinkActive="active">
+      <span class="sidebar__icon">{{ link.icon }}</span>
+      {{ link.label }}
+    </a>
+  </nav>
+</aside>

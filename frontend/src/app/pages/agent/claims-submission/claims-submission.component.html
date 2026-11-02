@@ -1,0 +1,49 @@
+<app-page-header title="Submit Claims" subtitle="File claims on behalf of your members and track their progress.">
+  <button class="btn btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Close' : '+ New Claim' }}</button>
+</app-page-header>
+
+<div class="card form-card" *ngIf="showForm()">
+  <h3>New Claim</h3>
+  <div class="form-row">
+    <div class="field">
+      <label>Member</label>
+      <select [(ngModel)]="form.memberId">
+        <option value="" disabled>Select member</option>
+        <option *ngFor="let m of myMembers()" [value]="m.id">{{ m.fullName }} — {{ m.memberNumber }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Claim Type</label>
+      <select [(ngModel)]="form.type">
+        <option value="afya">Afya (Medical)</option>
+        <option value="farewell">Farewell (Bereavement)</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label>Description</label>
+    <textarea rows="3" [(ngModel)]="form.description" placeholder="Briefly describe the claim..."></textarea>
+  </div>
+  <div class="field">
+    <label>Amount Requested (Ksh)</label>
+    <input type="number" [(ngModel)]="form.amountRequested" min="1" />
+  </div>
+  <button class="btn btn-primary" (click)="submitClaim()">Submit Claim</button>
+</div>
+
+<div class="card">
+  <table class="plain-table">
+    <thead><tr><th>Claim #</th><th>Member</th><th>Type</th><th>Amount</th><th>Submitted</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let c of myClaims()">
+        <td>{{ c.claimNumber }}</td>
+        <td>{{ c.memberName }}</td>
+        <td class="caps">{{ c.type }}</td>
+        <td>Ksh {{ c.amountRequested | number }}</td>
+        <td>{{ c.submittedDate }}</td>
+        <td><app-status-badge [status]="c.status"></app-status-badge></td>
+      </tr>
+    </tbody>
+  </table>
+  <app-empty-state *ngIf="!myClaims().length" title="No claims submitted yet" message="Claims you file for your members will appear here."></app-empty-state>
+</div>

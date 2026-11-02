@@ -1,0 +1,19 @@
+<app-page-header title="My Performance" subtitle="Your activity and standing as a Mwanga Comforts field agent."></app-page-header>
+
+<div class="stats-grid" *ngIf="agent() as a">
+  <app-stat-card label="Performance Score" [value]="a.performanceScore + ' / 100'"></app-stat-card>
+  <app-stat-card label="Assigned Members" [value]="myMembers().length"></app-stat-card>
+  <app-stat-card label="Active Members" [value]="activeMembers()"></app-stat-card>
+  <app-stat-card label="Total Collected" [value]="'Ksh ' + (totalCollected() | number)"></app-stat-card>
+  <app-stat-card label="Claims Filed" [value]="myClaims().length"></app-stat-card>
+  <app-stat-card label="Region" [value]="a.region"></app-stat-card>
+</div>
+
+<div class="card">
+  <h3>Score Breakdown</h3>
+  <div class="bar-row" *ngFor="let s of scoreBreakdown()">
+    <span class="bar-label">{{ s.label }}</span>
+    <div class="bar-track"><div class="bar-fill" [style.width.%]="s.value"></div></div>
+    <span class="bar-value">{{ s.value }}%</span>
+  </div>
+</div>

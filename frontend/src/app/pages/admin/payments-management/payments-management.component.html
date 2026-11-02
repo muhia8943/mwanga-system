@@ -1,0 +1,31 @@
+<app-page-header title="Payments" subtitle="All member contributions and registration payments platform-wide."></app-page-header>
+
+<div class="stats-grid">
+  <app-stat-card label="Total Confirmed" [value]="'Ksh ' + (totalConfirmed() | number)" accent="success"></app-stat-card>
+  <app-stat-card label="Pending Confirmation" [value]="pendingCount()" accent="gold"></app-stat-card>
+  <app-stat-card label="Total Transactions" [value]="data.payments.length"></app-stat-card>
+</div>
+
+<div class="card">
+  <app-search-bar placeholder="Search by member or M-Pesa code..." (valueChange)="search.set($event)"></app-search-bar>
+  <table class="plain-table">
+    <thead><tr><th>Member</th><th>Amount</th><th>Method</th><th>Reference</th><th>Date</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let p of payments()">
+        <td>{{ p.memberName }}</td>
+        <td>Ksh {{ p.amount | number }}</td>
+        <td class="caps">{{ p.method }}</td>
+        <td>{{ p.mpesaCode || '—' }}</td>
+        <td>{{ p.date }}</td>
+        <td><app-status-badge [status]="p.status"></app-status-badge></td>
+        <td class="actions-cell">
+          <ng-container *ngIf="p.status === 'pending'">
+            <button class="btn btn-sm btn-primary" (click)="confirm(p.id)">Confirm</button>
+            <button class="btn btn-sm btn-outline" (click)="reject(p.id)">Reject</button>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <app-empty-state *ngIf="!payments().length" title="No payments found" message="Try a different search."></app-empty-state>
+</div>

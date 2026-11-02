@@ -1,0 +1,53 @@
+<app-page-header [title]="claim()?.claimNumber ?? 'Claim'" subtitle="Filed by {{ claim()?.memberName }}">
+  <a routerLink="/admin/claims" class="btn btn-outline">← Back to Claims</a>
+</app-page-header>
+
+<div class="review-grid" *ngIf="claim() as c">
+  <div class="card">
+    <div class="top-row">
+      <app-status-badge [status]="c.status"></app-status-badge>
+      <span class="type caps">{{ c.type }} claim</span>
+    </div>
+    <h3>Description</h3>
+    <p>{{ c.description }}</p>
+    <div class="info-row"><span>Amount Requested</span><strong>Ksh {{ c.amountRequested | number }}</strong></div>
+    <div class="info-row" *ngIf="c.amountApproved"><span>Amount Approved</span><strong>Ksh {{ c.amountApproved | number }}</strong></div>
+    <div class="info-row"><span>Submitted</span><strong>{{ c.submittedDate }}</strong></div>
+    <div class="info-row" *ngIf="c.reviewedDate"><span>Reviewed</span><strong>{{ c.reviewedDate }}</strong></div>
+
+    <h3>Supporting Documents</h3>
+    <div class="doc-row" *ngFor="let d of c.documents">{{ d }}</div>
+    <app-empty-state *ngIf="!c.documents.length" title="No documents attached" message=""></app-empty-state>
+  </div>
+
+  <div class="card member-card" *ngIf="member() as m">
+    <h3>Member</h3>
+    <div class="info-row"><span>Name</span><strong>{{ m.fullName }}</strong></div>
+    <div class="info-row"><span>Member #</span><strong>{{ m.memberNumber }}</strong></div>
+    <div class="info-row"><span>Plan</span><strong>{{ m.planName }}</strong></div>
+    <div class="info-row"><span>Phone</span><strong>{{ m.phone }}</strong></div>
+    <a [routerLink]="['/admin/members', m.id]" class="btn btn-sm btn-outline">View Full Profile</a>
+  </div>
+
+  <div class="card review-card" *ngIf="c.status === 'submitted' || c.status === 'under_review'">
+    <h3>Review Decision</h3>
+    <div class="field">
+      <label>Approved Amount (Ksh)</label>
+      <input type="number" [ngModel]="amountApproved()" (ngModelChange)="amountApproved.set($event)" min="0" />
+    </div>
+    <div class="field">
+      <label>Notes</label>
+      <textarea rows="3" [ngModel]="reviewNotes()" (ngModelChange)="reviewNotes.set($event)" placeholder="Internal review notes..."></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" (click)="approve()">Approve</button>
+      <button class="btn btn-danger" (click)="reject()">Reject</button>
+    </div>
+  </div>
+
+  <div class="card" *ngIf="c.status === 'approved'">
+    <h3>Payout</h3>
+    <p>This claim has been approved. Mark it as paid once disbursement is complete.</p>
+    <button class="btn btn-gold" (click)="markPaid()">Mark as Paid</button>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<app-page-header title="Members" subtitle="All registered Mwanga Comforts members."></app-page-header>
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-bar placeholder="Search by name or member number..." (valueChange)="search.set($event)"></app-search-bar>
+    <div class="filter-chips">
+      <button class="chip" [class.active]="statusFilter() === 'all'" (click)="statusFilter.set('all')">All</button>
+      <button class="chip" [class.active]="statusFilter() === 'active'" (click)="statusFilter.set('active')">Active</button>
+      <button class="chip" [class.active]="statusFilter() === 'pending'" (click)="statusFilter.set('pending')">Pending</button>
+      <button class="chip" [class.active]="statusFilter() === 'suspended'" (click)="statusFilter.set('suspended')">Suspended</button>
+      <button class="chip" [class.active]="statusFilter() === 'lapsed'" (click)="statusFilter.set('lapsed')">Lapsed</button>
+    </div>
+  </div>
+
+  <table class="plain-table">
+    <thead><tr><th>Member #</th><th>Name</th><th>Plan</th><th>Grade</th><th>Balance</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let m of members()" (click)="openMember(m.id)">
+        <td>{{ m.memberNumber }}</td>
+        <td>{{ m.fullName }}</td>
+        <td>{{ m.planName }}</td>
+        <td>{{ m.grade }}</td>
+        <td>Ksh {{ m.balance | number }}</td>
+        <td><app-status-badge [status]="m.status"></app-status-badge></td>
+      </tr>
+    </tbody>
+  </table>
+  <app-empty-state *ngIf="!members().length" title="No members found" message="Try a different search or filter."></app-empty-state>
+</div>

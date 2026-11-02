@@ -1,0 +1,28 @@
+<app-page-header [title]="claim()?.claimNumber ?? 'Claim'" subtitle="Claim details and status timeline.">
+  <a routerLink="/member/claims" class="btn btn-outline">← Back to Claims</a>
+</app-page-header>
+
+<div class="detail-grid" *ngIf="claim() as c">
+  <div class="card">
+    <h3>Claim Information</h3>
+    <div class="info-row"><span>Type</span><strong>{{ c.type | titlecase }}</strong></div>
+    <div class="info-row"><span>Description</span><strong>{{ c.description }}</strong></div>
+    <div class="info-row"><span>Amount Requested</span><strong>Ksh {{ c.amountRequested | number }}</strong></div>
+    <div class="info-row" *ngIf="c.amountApproved"><span>Amount Approved</span><strong>Ksh {{ c.amountApproved | number }}</strong></div>
+    <div class="info-row"><span>Status</span><app-status-badge [status]="c.status"></app-status-badge></div>
+    <div class="info-row"><span>Documents</span><strong>{{ c.documents.join(', ') || 'None attached' }}</strong></div>
+  </div>
+
+  <div class="card">
+    <h3>Status Timeline</h3>
+    <ul class="timeline">
+      <li *ngFor="let step of timeline()" [class.done]="step.done">
+        <span class="timeline__dot"></span>
+        <div>
+          <strong>{{ step.label }}</strong>
+          <span>{{ step.date || 'Pending' }}</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,36 @@
+<app-page-header title="Submit a Claim" subtitle="Provide details of your claim below."></app-page-header>
+
+<div class="card">
+  <form (ngSubmit)="submit()" #form="ngForm">
+    <div class="field">
+      <label for="type">Claim Type</label>
+      <select id="type" name="type" [(ngModel)]="type" required>
+        <option value="afya">Mwanga Afya Cover (Health/Maternity)</option>
+        <option value="farewell">Mwanga Farewell Cover (Bereavement)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="amountRequested">Amount Requested (Ksh)</label>
+      <input id="amountRequested" type="number" name="amountRequested" [(ngModel)]="amountRequested" required min="1">
+    </div>
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="4" [(ngModel)]="description" required placeholder="Describe the circumstances of this claim"></textarea>
+    </div>
+    <div class="field">
+      <label>Supporting Document</label>
+      <label class="file-upload">
+        Click to upload a supporting document (discharge summary, death certificate, etc.)
+        <input type="file" (change)="onFileChange($event)">
+      </label>
+      <span class="file-name" *ngIf="fileName()">{{ fileName() }}</span>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-outline" (click)="router.navigate(['/member/claims'])">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || submitting()">
+        {{ submitting() ? 'Submitting…' : 'Submit Claim' }}
+      </button>
+    </div>
+  </form>
+</div>

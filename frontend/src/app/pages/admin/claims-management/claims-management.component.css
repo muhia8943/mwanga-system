@@ -1,0 +1,11 @@
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
+.filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: #fff; padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; color: var(--ink-soft); }
+.chip.active { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+.plain-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.plain-table th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); padding: 10px 8px; border-bottom: 2px solid var(--line); }
+.plain-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: 0.86rem; }
+.plain-table tbody tr { cursor: pointer; }
+.plain-table tbody tr:hover { background: var(--cream-alt); }
+.caps { text-transform: capitalize; }
+@media (max-width: 900px) { .plain-table { display: block; overflow-x: auto; } }

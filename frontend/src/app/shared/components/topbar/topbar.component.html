@@ -1,0 +1,12 @@
+<header class="topbar">
+  <button class="topbar__menu-btn" (click)="toggleMenu()" aria-label="Toggle menu">☰</button>
+  <div class="topbar__spacer"></div>
+  <div class="topbar__user">
+    <div class="topbar__avatar">{{ auth.currentUser()?.fullName?.charAt(0) }}</div>
+    <div class="topbar__user-info">
+      <strong>{{ auth.currentUser()?.fullName }}</strong>
+      <span>{{ auth.currentUser()?.role | titlecase }}</span>
+    </div>
+    <button class="btn btn-sm btn-outline" (click)="logout()">Log Out</button>
+  </div>
+</header>

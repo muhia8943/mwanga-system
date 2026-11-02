@@ -1,0 +1,127 @@
+/* You can add global styles to this file, and also import other style files */
+/* ===========================================================
+   Mwanga Comforts Management System — Global Styles
+   =========================================================== */
+
+:root {
+  --burgundy: #4E1626;
+  --burgundy-dark: #310E19;
+  --burgundy-soft: #6B2438;
+  --gold: #B08A3E;
+  --gold-light: #D8BC82;
+  --cream: #FAF5EC;
+  --cream-alt: #F1E6D6;
+  --charcoal: #2A211F;
+  --ink-soft: #5A4C48;
+  --white: #FFFFFF;
+  --line: rgba(78, 22, 38, 0.14);
+  --shadow: 0 16px 40px -20px rgba(49, 14, 25, 0.3);
+  --radius: 6px;
+  --ease: cubic-bezier(.22, .8, .28, 1);
+
+  --success: #2E7D4F;
+  --success-bg: #E7F4EC;
+  --warning: #B07A1F;
+  --warning-bg: #FBF0DD;
+  --danger: #A23B3B;
+  --danger-bg: #FAEAEA;
+  --info: #3B6EA2;
+  --info-bg: #E9F1FA;
+
+  --sidebar-width: 260px;
+  --topbar-height: 68px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', Tahoma, sans-serif;
+  background: var(--cream);
+  color: var(--charcoal);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--burgundy-dark);
+  font-weight: bold;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+p { margin: 0 0 8px; color: var(--ink-soft); }
+
+a { color: var(--burgundy); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+button { font-family: inherit; cursor: pointer; }
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+/* ---------- utility buttons (used across generated components) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  font-size: 0.88rem;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  transition: all 0.25s var(--ease);
+}
+.btn-primary { background: var(--burgundy); color: var(--white); }
+.btn-primary:hover { background: var(--burgundy-dark); }
+.btn-outline { background: transparent; border-color: var(--burgundy); color: var(--burgundy); }
+.btn-outline:hover { background: var(--burgundy); color: var(--white); }
+.btn-gold { background: var(--gold); color: var(--burgundy-dark); }
+.btn-gold:hover { background: var(--gold-light); }
+.btn-danger { background: var(--danger); color: var(--white); }
+.btn-danger:hover { opacity: 0.88; }
+.btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- card ---------- */
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+/* ---------- form fields ---------- */
+.field { margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.82rem; font-weight: bold; color: var(--burgundy-dark); }
+.field input,
+.field select,
+.field textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--cream);
+  color: var(--charcoal);
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+.field .hint { font-size: 0.76rem; color: var(--ink-soft); }
+.field .error { font-size: 0.76rem; color: var(--danger); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+
+/* ---------- scrollbar ---------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }

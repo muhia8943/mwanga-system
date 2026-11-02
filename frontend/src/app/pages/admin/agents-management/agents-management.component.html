@@ -1,0 +1,20 @@
+<app-page-header title="Field Agents" subtitle="Agents registering and supporting members across regions."></app-page-header>
+
+<div class="card">
+  <app-search-bar placeholder="Search by name or region..." (valueChange)="search.set($event)"></app-search-bar>
+  <table class="plain-table">
+    <thead><tr><th>Code</th><th>Name</th><th>Region</th><th>Members</th><th>Collected</th><th>Score</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let a of agents()" (click)="openAgent(a.id)">
+        <td>{{ a.agentCode }}</td>
+        <td>{{ a.fullName }}</td>
+        <td>{{ a.region }}</td>
+        <td>{{ a.assignedMemberCount }}</td>
+        <td>Ksh {{ a.totalCollected | number }}</td>
+        <td>{{ a.performanceScore }}</td>
+        <td><app-status-badge [status]="a.isActive ? 'active' : 'suspended'"></app-status-badge></td>
+      </tr>
+    </tbody>
+  </table>
+  <app-empty-state *ngIf="!agents().length" title="No agents found" message="Try a different search."></app-empty-state>
+</div>

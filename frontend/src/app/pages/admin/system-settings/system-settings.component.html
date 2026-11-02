@@ -1,0 +1,58 @@
+<app-page-header title="System Settings" subtitle="Configure platform-wide defaults and behavior."></app-page-header>
+
+<div class="tabs">
+  <button class="tab" [class.active]="activeTab() === 'general'" (click)="activeTab.set('general')">General</button>
+  <button class="tab" [class.active]="activeTab() === 'notifications'" (click)="activeTab.set('notifications')">Notifications</button>
+  <button class="tab" [class.active]="activeTab() === 'financial'" (click)="activeTab.set('financial')">Financial</button>
+  <button class="tab" [class.active]="activeTab() === 'security'" (click)="activeTab.set('security')">Security</button>
+</div>
+
+<div class="card">
+  <div *ngIf="activeTab() === 'general'">
+    <div class="field">
+      <label>Organization Name</label>
+      <input type="text" [(ngModel)]="organizationName" />
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Support Email</label>
+        <input type="email" [(ngModel)]="supportEmail" />
+      </div>
+      <div class="field">
+        <label>Support Phone</label>
+        <input type="text" [(ngModel)]="supportPhone" />
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab() === 'notifications'">
+    <label class="toggle-row"><input type="checkbox" [(ngModel)]="smsNotifications" /> SMS notifications to members</label>
+    <label class="toggle-row"><input type="checkbox" [(ngModel)]="emailNotifications" /> Email notifications to members</label>
+    <div class="field">
+      <label>Payment Reminder (days before due date)</label>
+      <input type="number" [(ngModel)]="paymentReminderDays" min="1" />
+    </div>
+  </div>
+
+  <div *ngIf="activeTab() === 'financial'">
+    <div class="form-row">
+      <div class="field">
+        <label>Registration Fee (Ksh)</label>
+        <input type="number" [(ngModel)]="registrationFee" min="0" />
+      </div>
+      <div class="field">
+        <label>Auto-suspend After (days overdue)</label>
+        <input type="number" [(ngModel)]="autoSuspendOverdueDays" min="1" />
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab() === 'security'">
+    <label class="toggle-row"><input type="checkbox" [(ngModel)]="maintenanceMode" /> Maintenance mode (blocks member/agent login)</label>
+    <p class="hint">Enabling maintenance mode signs out all non-admin users and shows a maintenance notice.</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" (click)="save()">Save Settings</button>
+  </div>
+</div>

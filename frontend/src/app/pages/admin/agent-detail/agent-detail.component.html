@@ -1,0 +1,28 @@
+<app-page-header [title]="agent()?.fullName ?? 'Agent'" subtitle="{{ agent()?.agentCode }} — {{ agent()?.region }} Region">
+  <a routerLink="/admin/agents" class="btn btn-outline">← Back to Agents</a>
+</app-page-header>
+
+<div class="stats-grid" *ngIf="agent() as a">
+  <app-stat-card label="Performance Score" [value]="a.performanceScore + ' / 100'"></app-stat-card>
+  <app-stat-card label="Assigned Members" [value]="members().length"></app-stat-card>
+  <app-stat-card label="Total Collected" [value]="'Ksh ' + (a.totalCollected | number)"></app-stat-card>
+  <app-stat-card label="Claims Filed" [value]="claims().length"></app-stat-card>
+</div>
+
+<div class="card" *ngIf="agent() as a">
+  <h3>Contact</h3>
+  <div class="info-row"><span>Phone</span><strong>{{ a.phone }}</strong></div>
+  <div class="info-row"><span>Email</span><strong>{{ a.email }}</strong></div>
+  <div class="info-row"><span>Joined</span><strong>{{ a.joinedDate }}</strong></div>
+  <div class="info-row"><span>Status</span><app-status-badge [status]="a.isActive ? 'active' : 'suspended'"></app-status-badge></div>
+</div>
+
+<div class="card">
+  <h3>Registered Members</h3>
+  <div class="row" *ngFor="let m of members()" [routerLink]="['/admin/members', m.id]">
+    <span>{{ m.fullName }}</span>
+    <span>{{ m.memberNumber }}</span>
+    <app-status-badge [status]="m.status"></app-status-badge>
+  </div>
+  <app-empty-state *ngIf="!members().length" title="No members registered yet" message=""></app-empty-state>
+</div>
