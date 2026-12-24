@@ -2,8 +2,10 @@
   <button class="btn btn-outline" (click)="markAllRead()">Mark All as Read</button>
 </app-page-header>
 
-<div class="notif-list" *ngIf="notifications().length; else empty">
-  <div class="notif-item" *ngFor="let n of notifications()" [class.unread]="!n.isRead" (click)="markRead(n.id)">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="notif-list" *ngIf="!loading() && notifications().length">
+  <div class="notif-item" *ngFor="let n of notifications()" [class.unread]="!n.isRead" (click)="markRead(n)">
     <span class="notif-item__dot" [class]="'type--' + n.type"></span>
     <div class="notif-item__body">
       <strong>{{ n.title }}</strong>
@@ -13,6 +15,6 @@
   </div>
 </div>
 
-<ng-template #empty>
+<ng-container *ngIf="!loading() && !notifications().length">
   <app-empty-state title="You're all caught up" message="New notifications will appear here."></app-empty-state>
-</ng-template>
+</ng-container>

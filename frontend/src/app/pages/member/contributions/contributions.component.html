@@ -2,7 +2,9 @@
   <a routerLink="/member/make-payment" class="btn btn-primary">Make a Payment</a>
 </app-page-header>
 
-<div class="card" *ngIf="contributions().length; else empty">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="card" *ngIf="!loading() && contributions().length">
   <table class="contrib-table">
     <thead>
       <tr><th>Period</th><th>Amount</th><th>Due Date</th><th>Paid Date</th><th>Status</th></tr>
@@ -18,6 +20,6 @@
     </tbody>
   </table>
 </div>
-<ng-template #empty>
+<ng-container *ngIf="!loading() && !contributions().length">
   <app-empty-state title="No contribution history" message="Your contribution records will appear here once you make a payment."></app-empty-state>
-</ng-template>
+</ng-container>

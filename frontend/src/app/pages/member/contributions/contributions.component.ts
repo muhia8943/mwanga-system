@@ -1,19 +1,34 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { MockDataService } from '../../../core/services/mock-data.service';
-import { PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent } from '../../../shared/components';
-
-const CURRENT_MEMBER_ID = 'm1';
+import { ContributionService } from '../../../core/services/contribution.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent, LoadingSpinnerComponent } from '../../../shared/components';
+import { Contribution } from '../../../core/models';
 
 @Component({
   selector: 'app-contributions',
   standalone: true,
-  imports: [CommonModule, RouterModule, PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent],
+  imports: [CommonModule, RouterModule, PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent, LoadingSpinnerComponent],
   templateUrl: './contributions.component.html',
   styleUrl: './contributions.component.css'
 })
 export class ContributionsComponent {
-  private data = inject(MockDataService);
-  readonly contributions = computed(() => this.data.contributionsForMember(CURRENT_MEMBER_ID));
+  private svc = inject(ContributionService);
+  private notify = inject(NotificationService);
+
+  readonly contributions = signal<Contribution[]>([]);
+  readonly loading = signal(true);
+
+  constructor() { this.load(); }
+
+  private async load(): Promise<void> {
+    try {
+      this.contributions.set(await this.svc.list());
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
 }

@@ -2,11 +2,14 @@
   <a routerLink="/member/make-payment" class="btn btn-primary">Make a Payment</a>
 </app-page-header>
 
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<ng-container *ngIf="!loading()">
 <div class="stat-grid">
   <app-stat-card label="Membership Plan" [value]="member()?.planName ?? '—'" icon="◈"></app-stat-card>
   <app-stat-card label="Account Balance" [value]="'Ksh ' + (member()?.balance ?? 0)" icon="◐" [accent]="(member()?.balance ?? 0) > 0 ? 'danger' : 'success'"></app-stat-card>
   <app-stat-card label="Family Members Covered" [value]="member()?.familyMembers?.length ?? 0" icon="◍"></app-stat-card>
-  <app-stat-card label="Active Claims" [value]="claims().length" icon="◆" accent="gold"></app-stat-card>
+  <app-stat-card label="Active Claims" [value]="activeClaims()" icon="◆" accent="gold"></app-stat-card>
 </div>
 
 <div class="dashboard-grid">
@@ -42,3 +45,4 @@
     <a routerLink="/member/claims" class="card__link">View all claims →</a>
   </div>
 </div>
+</ng-container>

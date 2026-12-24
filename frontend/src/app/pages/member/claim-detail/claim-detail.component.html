@@ -2,7 +2,10 @@
   <a routerLink="/member/claims" class="btn btn-outline">← Back to Claims</a>
 </app-page-header>
 
-<div class="detail-grid" *ngIf="claim() as c">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+<app-empty-state *ngIf="!loading() && !claim()" title="Claim not found" message="This claim does not exist or you do not have access to it."></app-empty-state>
+
+<div class="detail-grid" *ngIf="!loading() && claim() as c">
   <div class="card">
     <h3>Claim Information</h3>
     <div class="info-row"><span>Type</span><strong>{{ c.type | titlecase }}</strong></div>

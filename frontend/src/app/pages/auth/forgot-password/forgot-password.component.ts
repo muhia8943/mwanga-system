@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-forgot-password',
@@ -12,12 +12,22 @@ import { NotificationService } from '../../../core/services/notification.service
   styleUrl: './forgot-password.component.css'
 })
 export class ForgotPasswordComponent {
-  private notify = inject(NotificationService);
+  private auth = inject(AuthService);
+
   email = '';
   submitted = signal(false);
+  submitting = signal(false);
+  errorMessage = signal('');
 
-  submit(): void {
+  async submit(): Promise<void> {
+    this.errorMessage.set('');
+    this.submitting.set(true);
+    const result = await this.auth.requestPasswordReset(this.email.trim());
+    this.submitting.set(false);
+    if (!result.success) {
+      this.errorMessage.set(result.message ?? 'Could not send the reset link.');
+      return;
+    }
     this.submitted.set(true);
-    this.notify.info('If that email exists, a reset link has been sent.');
   }
 }

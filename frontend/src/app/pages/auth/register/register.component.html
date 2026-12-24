@@ -2,7 +2,12 @@
   <h2>Create Your Account</h2>
   <p class="auth-card__sub">Register as a new Mwanga Comforts member.</p>
 
-  <form (ngSubmit)="submit()" #form="ngForm">
+  <div class="auth-card__success" *ngIf="checkEmail()">
+    <p>Almost done. We sent a confirmation link to <strong>{{ email }}</strong>. Open it, then sign in.</p>
+    <a routerLink="/auth/login" class="btn btn-outline" style="width:100%">Go to Sign In</a>
+  </div>
+
+  <form (ngSubmit)="submit()" #form="ngForm" *ngIf="!checkEmail()">
     <div class="field">
       <label for="fullName">Full Name</label>
       <input id="fullName" type="text" name="fullName" [(ngModel)]="fullName" required placeholder="Full name">
@@ -24,7 +29,7 @@
     <div class="form-row">
       <div class="field">
         <label for="password">Password</label>
-        <input id="password" type="password" name="password" [(ngModel)]="password" required placeholder="••••••••">
+        <input id="password" type="password" name="password" [(ngModel)]="password" required placeholder="At least 8 characters">
       </div>
       <div class="field">
         <label for="confirmPassword">Confirm Password</label>

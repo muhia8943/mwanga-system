@@ -9,3 +9,9 @@
 .doc-tile__body strong { display: block; font-size: 0.9rem; }
 .doc-tile__body span { font-size: 0.78rem; color: var(--ink-soft); }
 @media (max-width: 760px) { .doc-grid { grid-template-columns: 1fr; } }
+
+.upload-bar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; }
+.upload-bar .field { margin: 0; min-width: 200px; }
+.upload-btn { cursor: pointer; }
+.upload-btn.disabled { opacity: 0.6; pointer-events: none; }
+.upload-hint { font-size: 0.78rem; color: var(--ink-soft); }

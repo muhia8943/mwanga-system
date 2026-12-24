@@ -1,13 +1,15 @@
-<aside class="sidebar">
+<div class="sidebar-backdrop" [class.show]="layout.sidebarOpen()" (click)="layout.closeSidebar()"></div>
+<aside class="sidebar" [class.open]="layout.sidebarOpen()">
   <div class="sidebar__brand">
     <span class="sidebar__logo">M</span>
     <div>
       <strong>Mwanga Comforts</strong>
       <span>{{ portalLabel }}</span>
     </div>
+    <button class="sidebar__close" type="button" aria-label="Close menu" (click)="layout.closeSidebar()">✕</button>
   </div>
   <nav class="sidebar__nav">
-    <a *ngFor="let link of links" [routerLink]="link.path" routerLinkActive="active">
+    <a *ngFor="let link of links" [routerLink]="link.path" routerLinkActive="active" (click)="layout.closeSidebar()">
       <span class="sidebar__icon">{{ link.icon }}</span>
       {{ link.label }}
     </a>

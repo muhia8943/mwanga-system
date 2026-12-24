@@ -21,7 +21,7 @@
       <label>Supporting Document</label>
       <label class="file-upload">
         Click to upload a supporting document (discharge summary, death certificate, etc.)
-        <input type="file" (change)="onFileChange($event)">
+        <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="onFileChange($event)">
       </label>
       <span class="file-name" *ngIf="fileName()">{{ fileName() }}</span>
     </div>

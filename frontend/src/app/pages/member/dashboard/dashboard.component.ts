@@ -1,32 +1,51 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { MockDataService } from '../../../core/services/mock-data.service';
-import { StatCardComponent, PageHeaderComponent, StatusBadgeComponent } from '../../../shared/components';
-
-// NOTE: In this demo frontend, the signed-in member's record is fixed to
-// 'm1' since there is no backend to resolve the authenticated user to a
-// specific Member record. Swap this for the real lookup once an API exists.
-const CURRENT_MEMBER_ID = 'm1';
+import { MemberService } from '../../../core/services/member.service';
+import { ContributionService } from '../../../core/services/contribution.service';
+import { ClaimService } from '../../../core/services/claim.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { StatCardComponent, PageHeaderComponent, StatusBadgeComponent, LoadingSpinnerComponent } from '../../../shared/components';
+import { Claim, Contribution } from '../../../core/models';
 
 @Component({
   selector: 'app-member-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule, StatCardComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [CommonModule, RouterModule, StatCardComponent, PageHeaderComponent, StatusBadgeComponent, LoadingSpinnerComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
 export class MemberDashboardComponent {
-  private data = inject(MockDataService);
+  private members = inject(MemberService);
+  private contributionSvc = inject(ContributionService);
+  private claimSvc = inject(ClaimService);
+  private notify = inject(NotificationService);
 
-  readonly member = computed(() => this.data.getMemberById(CURRENT_MEMBER_ID));
-  readonly contributions = computed(() => this.data.contributionsForMember(CURRENT_MEMBER_ID));
-  readonly claims = computed(() => this.data.claimsForMember(CURRENT_MEMBER_ID));
-  readonly plan = computed(() => this.data.getPlanById(this.member()?.planId ?? ''));
+  readonly member = this.members.member;
+  readonly contributions = signal<Contribution[]>([]);
+  readonly claims = signal<Claim[]>([]);
+  readonly loading = signal(true);
 
-  readonly nextDue = computed(() =>
-    this.contributions().find(c => c.status === 'due' || c.status === 'overdue')
+  readonly nextDue = computed<Contribution | undefined>(() =>
+    this.contributions()
+      .filter(c => c.status !== 'paid')
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0]
   );
-
+  readonly activeClaims = computed(() => this.claims().filter(c => c.status !== 'rejected' && c.status !== 'paid').length);
   readonly recentClaims = computed(() => this.claims().slice(0, 3));
+
+  constructor() { this.load(); }
+
+  private async load(): Promise<void> {
+    try {
+      await this.members.load();
+      const [contributions, claims] = await Promise.all([this.contributionSvc.list(), this.claimSvc.list()]);
+      this.contributions.set(contributions);
+      this.claims.set(claims);
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
 }

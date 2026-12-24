@@ -29,3 +29,6 @@
 .plan-tile__rates li { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 6px 0; }
 
 @media (max-width: 900px) { .plan-grid { grid-template-columns: 1fr; } }
+
+.grade-select { margin-bottom: 12px; }
+.grade-select label { font-size: 0.78rem; }

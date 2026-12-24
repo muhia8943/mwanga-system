@@ -22,10 +22,10 @@ export class LoginComponent {
   errorMessage = signal('');
   submitting = signal(false);
 
-  submit(): void {
+  async submit(): Promise<void> {
     this.errorMessage.set('');
     this.submitting.set(true);
-    const result = this.auth.login(this.email.trim(), this.password);
+    const result = await this.auth.login(this.email.trim(), this.password);
     this.submitting.set(false);
 
     if (!result.success) {
@@ -35,15 +35,5 @@ export class LoginComponent {
     const role = this.auth.role()!;
     this.notify.success(`Welcome back, ${this.auth.currentUser()?.fullName ?? ''}.`);
     this.router.navigate([this.auth.homeRouteFor(role)]);
-  }
-
-  fillDemo(role: 'member' | 'agent' | 'admin'): void {
-    const map: Record<string, string> = {
-      member: 'member@mwanga.test',
-      agent: 'agent@mwanga.test',
-      admin: 'admin@mwanga.test'
-    };
-    this.email = map[role];
-    this.password = 'password';
   }
 }

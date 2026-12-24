@@ -1,23 +1,37 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { MockDataService } from '../../../core/services/mock-data.service';
-import { PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent } from '../../../shared/components';
-
-const CURRENT_MEMBER_ID = 'm1';
+import { ClaimService } from '../../../core/services/claim.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent, LoadingSpinnerComponent } from '../../../shared/components';
+import { Claim } from '../../../core/models';
 
 @Component({
   selector: 'app-claims',
   standalone: true,
-  imports: [CommonModule, RouterModule, PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent],
+  imports: [CommonModule, RouterModule, PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent, LoadingSpinnerComponent],
   templateUrl: './claims.component.html',
   styleUrl: './claims.component.css'
 })
 export class ClaimsComponent {
-  private data = inject(MockDataService);
+  private svc = inject(ClaimService);
+  private notify = inject(NotificationService);
   private router = inject(Router);
 
-  readonly claims = computed(() => this.data.claimsForMember(CURRENT_MEMBER_ID));
+  readonly claims = signal<Claim[]>([]);
+  readonly loading = signal(true);
+
+  constructor() { this.load(); }
+
+  private async load(): Promise<void> {
+    try {
+      this.claims.set(await this.svc.list());
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
 
   openClaim(id: string): void {
     this.router.navigate(['/member/claims', id]);

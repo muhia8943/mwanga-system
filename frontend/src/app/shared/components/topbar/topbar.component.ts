@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { LayoutService } from '../../../core/services/layout.service';
 
 @Component({
   selector: 'app-topbar',
@@ -12,9 +13,9 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class TopbarComponent {
   auth = inject(AuthService);
-  menuOpen = false;
+  layout = inject(LayoutService);
 
-  toggleMenu(): void { this.menuOpen = !this.menuOpen; }
+  toggleMenu(): void { this.layout.toggleSidebar(); }
 
   logout(): void { this.auth.logout(); }
 }

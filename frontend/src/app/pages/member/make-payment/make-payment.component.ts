@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { MemberService } from '../../../core/services/member.service';
+import { PaymentService } from '../../../core/services/payment.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PageHeaderComponent } from '../../../shared/components';
 
@@ -13,19 +15,32 @@ import { PageHeaderComponent } from '../../../shared/components';
   styleUrl: './make-payment.component.css'
 })
 export class MakePaymentComponent {
+  private members = inject(MemberService);
+  private payments = inject(PaymentService);
   private notify = inject(NotificationService);
   private router = inject(Router);
 
-  amount = 400;
+  readonly member = this.members.member;
+  amount: number | null = null;
   mpesaCode = '';
   submitting = signal(false);
 
-  submit(): void {
+  constructor() {
+    // Pre-fill with what the member currently owes, if anything.
+    this.members.load().then(m => { if (m && m.balance > 0 && this.amount === null) this.amount = m.balance; }).catch(() => {});
+  }
+
+  async submit(): Promise<void> {
+    if (!this.amount || this.amount <= 0) return;
     this.submitting.set(true);
-    setTimeout(() => {
-      this.submitting.set(false);
-      this.notify.success('Payment submitted for confirmation.');
+    try {
+      await this.payments.submitMpesa(this.amount, this.mpesaCode);
+      this.notify.success('Payment submitted. We will confirm it against the M-Pesa statement shortly.');
       this.router.navigate(['/member/contributions']);
-    }, 700);
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.submitting.set(false);
+    }
   }
 }

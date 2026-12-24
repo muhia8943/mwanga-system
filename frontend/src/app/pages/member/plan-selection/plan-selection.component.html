@@ -1,7 +1,9 @@
 <app-page-header title="Plan & Membership" subtitle="View your current plan or request a change."></app-page-header>
 
-<div class="plan-grid">
-  <div class="plan-tile" *ngFor="let plan of plans" [class.current]="isCurrentPlan(plan.id)">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="plan-grid" *ngIf="!loading()">
+  <div class="plan-tile" *ngFor="let plan of plans()" [class.current]="isCurrentPlan(plan.id)">
     <div class="plan-tile__head">
       <h3>{{ plan.name }}</h3>
       <span class="plan-tile__tag" *ngIf="isCurrentPlan(plan.id)">Your Plan</span>
@@ -17,13 +19,21 @@
         <strong>Ksh {{ rate.monthlyAmount }}/mo</strong>
       </li>
     </ul>
+
+    <div class="field grade-select" *ngIf="!isCurrentPlan(plan.id) && !isPending(plan.id)">
+      <label [for]="'grade-' + plan.id">Grade</label>
+      <select [id]="'grade-' + plan.id" [(ngModel)]="gradeChoice[plan.id]" [name]="'grade-' + plan.id">
+        <option *ngFor="let rate of plan.gradeRates" [value]="rate.grade">{{ rate.label }}</option>
+      </select>
+    </div>
+
     <button
       class="btn"
       [class.btn-outline]="!isCurrentPlan(plan.id)"
       [class.btn-primary]="isCurrentPlan(plan.id)"
-      [disabled]="isCurrentPlan(plan.id)"
-      (click)="selectPlan(plan.name)">
-      {{ isCurrentPlan(plan.id) ? 'Current Plan' : 'Request Switch' }}
+      [disabled]="isCurrentPlan(plan.id) || isPending(plan.id) || sending() === plan.id"
+      (click)="selectPlan(plan)">
+      {{ sending() === plan.id ? 'Sending…' : buttonLabel(plan.id) }}
     </button>
   </div>
 </div>

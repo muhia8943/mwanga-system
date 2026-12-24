@@ -2,7 +2,9 @@
   <button class="btn btn-primary" (click)="addMember()">+ Add Dependant</button>
 </app-page-header>
 
-<div class="card" *ngIf="familyMembers().length; else empty">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="card" *ngIf="!loading() && familyMembers().length">
   <div class="family-row family-row--head">
     <span>Name</span><span>Relationship</span><span>Date of Birth</span><span>ID No.</span><span></span>
   </div>
@@ -18,9 +20,9 @@
   </div>
 </div>
 
-<ng-template #empty>
-  <app-empty-state title="No dependants added" message="Add a family member to cover them under your membership plan." actionLabel="+ Add Dependant"></app-empty-state>
-</ng-template>
+<ng-container *ngIf="!loading() && !familyMembers().length">
+  <app-empty-state title="No dependants added" message="Add a family member to cover them under your membership plan."></app-empty-state>
+</ng-container>
 
 <app-confirm-dialog
   [open]="confirmOpen()"

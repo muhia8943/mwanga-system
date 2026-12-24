@@ -2,7 +2,9 @@
   <a routerLink="/member/claims/new" class="btn btn-primary">+ Submit a Claim</a>
 </app-page-header>
 
-<div class="card" *ngIf="claims().length; else empty">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="card" *ngIf="!loading() && claims().length">
   <div class="claim-row claim-row--head">
     <span>Claim No.</span><span>Type</span><span>Amount</span><span>Submitted</span><span>Status</span>
   </div>
@@ -15,6 +17,6 @@
   </div>
 </div>
 
-<ng-template #empty>
-  <app-empty-state title="No claims yet" message="Submit a claim when you need to draw on your cover." actionLabel="+ Submit a Claim"></app-empty-state>
-</ng-template>
+<ng-container *ngIf="!loading() && !claims().length">
+  <app-empty-state title="No claims yet" message="Submit a claim when you need to draw on your cover."></app-empty-state>
+</ng-container>

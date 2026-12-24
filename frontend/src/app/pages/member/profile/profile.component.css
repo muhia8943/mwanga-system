@@ -9,3 +9,5 @@
 }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+
+.profile-note { margin-top: 14px; font-size: 0.8rem; color: var(--ink-soft); }

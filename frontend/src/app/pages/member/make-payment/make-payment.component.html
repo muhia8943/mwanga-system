@@ -5,6 +5,7 @@
     <h3>Paybill Details</h3>
     <div class="pay-row"><span>Paybill Number</span><strong>880100</strong></div>
     <div class="pay-row"><span>Account Number</span><strong>231175</strong></div>
+    <div class="pay-row" *ngIf="member() as m"><span>Outstanding Balance</span><strong>Ksh {{ m.balance | number }}</strong></div>
     <p class="hint">Make your M-Pesa payment first, then confirm it below using your transaction code.</p>
   </div>
 
@@ -17,7 +18,7 @@
       </div>
       <div class="field">
         <label for="mpesaCode">M-Pesa Transaction Code</label>
-        <input id="mpesaCode" type="text" name="mpesaCode" [(ngModel)]="mpesaCode" required placeholder="e.g. QU1AJS34HS">
+        <input id="mpesaCode" type="text" name="mpesaCode" [(ngModel)]="mpesaCode" required placeholder="e.g. QU1AJS34HS" pattern="[A-Za-z0-9]{10}" maxlength="10" title="The 10-character code from your M-Pesa confirmation SMS">
       </div>
       <button class="btn btn-primary" type="submit" style="width:100%" [disabled]="form.invalid || submitting()">
         {{ submitting() ? 'Submitting…' : 'Confirm Payment' }}

@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { MemberLayoutComponent } from './layouts/member-layout/member-layout.component';
@@ -65,6 +67,7 @@ export const routes: Routes = [
   {
     path: 'member',
     component: MemberLayoutComponent,
+    canActivate: [authGuard, roleGuard(['member'])],
     children: [
       { path: 'dashboard', component: MemberDashboardComponent },
       { path: 'profile', component: MemberProfileComponent },
@@ -86,6 +89,7 @@ export const routes: Routes = [
   {
     path: 'agent',
     component: AgentLayoutComponent,
+    canActivate: [authGuard, roleGuard(['agent'])],
     children: [
       { path: 'dashboard', component: AgentDashboardComponent },
       { path: 'register-member', component: RegisterMemberComponent },
@@ -102,6 +106,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     component: AdminLayoutComponent,
+    canActivate: [authGuard, roleGuard(['admin'])],
     children: [
       { path: 'dashboard', component: AdminDashboardComponent },
       { path: 'members', component: MembersManagementComponent },
