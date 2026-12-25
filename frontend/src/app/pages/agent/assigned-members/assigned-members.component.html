@@ -9,19 +9,21 @@
   style="margin-bottom:18px;display:block;">
 </app-search-bar>
 
-<div class="card" *ngIf="members().length; else empty">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="card" *ngIf="!loading() && members().length">
   <div class="m-row m-row--head">
     <span>Name</span><span>Member No.</span><span>Plan</span><span>Balance</span><span>Status</span>
   </div>
   <div class="m-row" *ngFor="let m of members()" (click)="openMember(m.id)">
     <span>{{ m.fullName }}</span>
     <span>{{ m.memberNumber }}</span>
-    <span>{{ m.planName }}</span>
+    <span>{{ m.planName || "—" }}</span>
     <span>Ksh {{ m.balance | number }}</span>
     <span><app-status-badge [status]="m.status"></app-status-badge></span>
   </div>
 </div>
 
-<ng-template #empty>
+<ng-container *ngIf="!loading() && !members().length">
   <app-empty-state title="No members found" message="Try a different search, or register a new member."></app-empty-state>
-</ng-template>
+</ng-container>

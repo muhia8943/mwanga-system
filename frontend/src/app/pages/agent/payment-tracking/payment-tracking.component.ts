@@ -1,62 +1,77 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { MockDataService } from '../../../core/services/mock-data.service';
+import { AgentService } from '../../../core/services/agent.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { PageHeaderComponent, StatusBadgeComponent, SearchBarComponent, EmptyStateComponent } from '../../../shared/components';
-
-const CURRENT_AGENT_ID = 'a1'; // demo stand-in for authenticated agent
+import { PageHeaderComponent, StatusBadgeComponent, SearchBarComponent, EmptyStateComponent, LoadingSpinnerComponent } from '../../../shared/components';
+import { Member, Payment, PaymentMethod } from '../../../core/models';
 
 @Component({
   selector: 'app-payment-tracking',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent, StatusBadgeComponent, SearchBarComponent, EmptyStateComponent],
+  imports: [CommonModule, FormsModule, PageHeaderComponent, StatusBadgeComponent, SearchBarComponent, EmptyStateComponent, LoadingSpinnerComponent],
   templateUrl: './payment-tracking.component.html',
   styleUrl: './payment-tracking.component.css'
 })
 export class PaymentTrackingComponent {
-  private data = inject(MockDataService);
+  private svc = inject(AgentService);
   private notify = inject(NotificationService);
-  router = inject(Router);
 
   readonly search = signal('');
   readonly showForm = signal(false);
+  readonly loading = signal(true);
+  readonly saving = signal(false);
 
-  readonly myMembers = computed(() => this.data.membersForAgent(CURRENT_AGENT_ID));
+  readonly myMembers = signal<Member[]>([]);
+  readonly allPayments = signal<Payment[]>([]);
+
   readonly payments = computed(() => {
-    const memberIds = new Set(this.myMembers().map(m => m.id));
     const term = this.search().toLowerCase().trim();
-    return this.data.payments
-      .filter(p => memberIds.has(p.memberId))
-      .filter(p => !term || p.memberName.toLowerCase().includes(term))
-      .sort((a, b) => b.date.localeCompare(a.date));
+    return this.allPayments().filter(p =>
+      !term || p.memberName.toLowerCase().includes(term) || (p.mpesaCode ?? '').toLowerCase().includes(term));
   });
 
-  readonly totalCollected = computed(() => this.payments().filter(p => p.status === 'confirmed').reduce((s, p) => s + p.amount, 0));
-  readonly pendingCount = computed(() => this.payments().filter(p => p.status === 'pending').length);
+  readonly totalCollected = computed(() => this.allPayments().filter(p => p.status === 'confirmed').reduce((s, p) => s + p.amount, 0));
+  readonly pendingCount = computed(() => this.allPayments().filter(p => p.status === 'pending').length);
 
-  form = { memberId: '', amount: 0, method: 'mpesa' as 'mpesa' | 'bank' | 'cash', mpesaCode: '' };
+  form = { memberId: '', amount: null as number | null, method: 'mpesa' as PaymentMethod, reference: '' };
 
-  recordPayment(): void {
-    if (!this.form.memberId || !this.form.amount) {
+  constructor() { this.load(); }
+
+  private async load(): Promise<void> {
+    try {
+      const [members, payments] = await Promise.all([this.svc.members(), this.svc.payments()]);
+      this.myMembers.set(members);
+      this.allPayments.set(payments);
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async recordPayment(): Promise<void> {
+    if (!this.form.memberId || !this.form.amount || this.form.amount <= 0) {
       this.notify.error('Select a member and enter an amount.');
       return;
     }
-    const member = this.data.getMemberById(this.form.memberId);
-    this.data.payments.unshift({
-      id: 'pay' + Math.floor(Math.random() * 100000),
-      memberId: this.form.memberId,
-      memberName: member?.fullName ?? '',
-      amount: this.form.amount,
-      method: this.form.method,
-      mpesaCode: this.form.mpesaCode || undefined,
-      date: new Date().toISOString().slice(0, 10),
-      status: 'pending',
-      recordedByAgentId: CURRENT_AGENT_ID
-    });
-    this.notify.success('Payment recorded and sent for confirmation.');
-    this.form = { memberId: '', amount: 0, method: 'mpesa', mpesaCode: '' };
-    this.showForm.set(false);
+    if (this.form.method === 'mpesa' && !/^[A-Za-z0-9]{10}$/.test(this.form.reference.trim())) {
+      this.notify.error('Enter the 10-character M-Pesa code.');
+      return;
+    }
+    this.saving.set(true);
+    try {
+      await this.svc.recordPayment({
+        memberId: this.form.memberId, amount: this.form.amount, method: this.form.method, reference: this.form.reference,
+      });
+      this.notify.success('Payment recorded and sent for confirmation.');
+      this.form = { memberId: '', amount: null, method: 'mpesa', reference: '' };
+      this.showForm.set(false);
+      this.allPayments.set(await this.svc.payments());
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.saving.set(false);
+    }
   }
 }

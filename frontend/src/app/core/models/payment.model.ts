@@ -10,4 +10,5 @@ export interface Payment {
   date: string;
   status: 'confirmed' | 'pending' | 'failed';
   recordedByAgentId?: string;
+  purpose?: 'contribution' | 'registration_fee';
 }

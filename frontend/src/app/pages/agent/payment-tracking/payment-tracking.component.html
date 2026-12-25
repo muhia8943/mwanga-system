@@ -2,13 +2,15 @@
   <button class="btn btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Close' : '+ Record Payment' }}</button>
 </app-page-header>
 
-<div class="summary-row">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="summary-row" *ngIf="!loading()">
   <div class="card summary"><span class="label">Total Collected</span><strong>Ksh {{ totalCollected() | number }}</strong></div>
   <div class="card summary"><span class="label">Pending Confirmation</span><strong>{{ pendingCount() }}</strong></div>
   <div class="card summary"><span class="label">My Members</span><strong>{{ myMembers().length }}</strong></div>
 </div>
 
-<div class="card form-card" *ngIf="showForm()">
+<div class="card form-card" *ngIf="!loading() && showForm()">
   <h3>Record a Payment</h3>
   <div class="form-row">
     <div class="field">
@@ -32,23 +34,24 @@
         <option value="cash">Cash</option>
       </select>
     </div>
-    <div class="field" *ngIf="form.method === 'mpesa'">
-      <label>M-Pesa Code</label>
-      <input type="text" [(ngModel)]="form.mpesaCode" placeholder="e.g. QU1AJS34HS" />
+    <div class="field">
+      <label>{{ form.method === 'mpesa' ? 'M-Pesa Code' : 'Reference (optional)' }}</label>
+      <input type="text" [(ngModel)]="form.reference" [placeholder]="form.method === 'mpesa' ? 'e.g. QU1AJS34HS' : 'Receipt or bank reference'" />
     </div>
   </div>
-  <button class="btn btn-primary" (click)="recordPayment()">Save Payment</button>
+  <button class="btn btn-primary" (click)="recordPayment()" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save Payment' }}</button>
 </div>
 
-<div class="card">
-  <app-search-bar placeholder="Search by member name..." (valueChange)="search.set($event)"></app-search-bar>
+<div class="card" *ngIf="!loading()">
+  <app-search-bar placeholder="Search by member or M-Pesa code..." (valueChange)="search.set($event)"></app-search-bar>
   <table class="plain-table">
-    <thead><tr><th>Member</th><th>Amount</th><th>Method</th><th>Reference</th><th>Date</th><th>Status</th></tr></thead>
+    <thead><tr><th>Member</th><th>Amount</th><th>Method</th><th>Type</th><th>Reference</th><th>Date</th><th>Status</th></tr></thead>
     <tbody>
       <tr *ngFor="let p of payments()">
         <td>{{ p.memberName }}</td>
         <td>Ksh {{ p.amount | number }}</td>
         <td class="caps">{{ p.method }}</td>
+        <td>{{ p.purpose === 'registration_fee' ? 'Registration fee' : 'Contribution' }}</td>
         <td>{{ p.mpesaCode || '—' }}</td>
         <td>{{ p.date }}</td>
         <td><app-status-badge [status]="p.status"></app-status-badge></td>

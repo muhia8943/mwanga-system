@@ -1,11 +1,13 @@
 <app-page-header title="Follow-ups" subtitle="Members needing attention — overdue balances, pending approvals and reminders."></app-page-header>
 
-<div class="summary-row">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="summary-row" *ngIf="!loading()">
   <div class="card summary"><span class="label">Needs Follow-up</span><strong>{{ followUps().length }}</strong></div>
   <div class="card summary"><span class="label">Overdue</span><strong class="danger">{{ overdueCount() }}</strong></div>
 </div>
 
-<div class="card">
+<div class="card" *ngIf="!loading()">
   <div class="follow-item" *ngFor="let f of followUps()" [routerLink]="['/agent/assigned-members', f.memberId]">
     <div class="who">
       <strong>{{ f.memberName }}</strong>

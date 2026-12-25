@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MockDataService } from '../../../core/services/mock-data.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent } from '../../../shared/components';
+import { PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent } from '../../../../../../frontend/src/app/shared/components';
 
 @Component({
   selector: 'app-claim-review',

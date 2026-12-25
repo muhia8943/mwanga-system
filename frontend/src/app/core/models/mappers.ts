@@ -1,5 +1,5 @@
 import {
-  AppNotification, Claim, Contribution, FamilyMember, GradeRate, Member, MemberDocument, Plan, Relationship
+  AgentStats, AppNotification, Claim, Contribution, FamilyMember, GradeRate, Member, MemberDocument, Payment, Plan, Relationship
 } from './index';
 
 /* Database rows are snake_case; the UI models are camelCase. These mappers are the only place that knows both. */
@@ -61,4 +61,21 @@ export function toDocument(r: any): MemberDocument & { filePath: string } {
 
 export function toNotification(r: any): AppNotification {
   return { id: r.id, title: r.title, message: r.message, type: r.type, isRead: r.is_read, createdAt: r.created_at };
+}
+
+export function toPayment(r: any): Payment {
+  return {
+    id: r.id, memberId: r.member_id, memberName: r.members?.full_name ?? '', amount: num(r.amount),
+    method: r.method, mpesaCode: r.mpesa_code ?? undefined, date: r.payment_date, status: r.status,
+    recordedByAgentId: r.recorded_by ?? undefined, purpose: r.purpose,
+  };
+}
+
+export function toAgentStats(r: any): AgentStats {
+  return {
+    agentId: r.agent_id, agentCode: r.agent_code, region: r.region,
+    membersTotal: num(r.members_total), membersActive: num(r.members_active), totalCollected: num(r.total_collected),
+    claimsFiled: num(r.claims_filed), claimsResolved: num(r.claims_resolved),
+    collectionRate: num(r.collection_rate), retentionRate: num(r.retention_rate), performanceScore: num(r.performance_score),
+  };
 }

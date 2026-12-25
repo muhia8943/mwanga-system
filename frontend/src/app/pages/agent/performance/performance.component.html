@@ -1,19 +1,24 @@
 <app-page-header title="My Performance" subtitle="Your activity and standing as a Mwanga Comforts field agent."></app-page-header>
 
-<div class="stats-grid" *ngIf="agent() as a">
-  <app-stat-card label="Performance Score" [value]="a.performanceScore + ' / 100'"></app-stat-card>
-  <app-stat-card label="Assigned Members" [value]="myMembers().length"></app-stat-card>
-  <app-stat-card label="Active Members" [value]="activeMembers()"></app-stat-card>
-  <app-stat-card label="Total Collected" [value]="'Ksh ' + (totalCollected() | number)"></app-stat-card>
-  <app-stat-card label="Claims Filed" [value]="myClaims().length"></app-stat-card>
-  <app-stat-card label="Region" [value]="a.region"></app-stat-card>
-</div>
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
 
-<div class="card">
-  <h3>Score Breakdown</h3>
-  <div class="bar-row" *ngFor="let s of scoreBreakdown()">
-    <span class="bar-label">{{ s.label }}</span>
-    <div class="bar-track"><div class="bar-fill" [style.width.%]="s.value"></div></div>
-    <span class="bar-value">{{ s.value }}%</span>
+<ng-container *ngIf="!loading()">
+  <div class="stats-grid">
+    <app-stat-card label="Performance Score" [value]="(stats()?.performanceScore ?? 0) + ' / 100'"></app-stat-card>
+    <app-stat-card label="Assigned Members" [value]="stats()?.membersTotal ?? 0"></app-stat-card>
+    <app-stat-card label="Active Members" [value]="stats()?.membersActive ?? 0"></app-stat-card>
+    <app-stat-card label="Total Collected" [value]="'Ksh ' + ((stats()?.totalCollected ?? 0) | number)"></app-stat-card>
+    <app-stat-card label="Claims Filed" [value]="stats()?.claimsFiled ?? 0"></app-stat-card>
+    <app-stat-card label="Region" [value]="stats()?.region || '—'"></app-stat-card>
   </div>
-</div>
+
+  <div class="card">
+    <h3>Score Breakdown</h3>
+    <div class="bar-row" *ngFor="let s of breakdown()">
+      <span class="bar-label" [title]="s.note">{{ s.label }}</span>
+      <div class="bar-track"><div class="bar-fill" [style.width.%]="s.value"></div></div>
+      <span class="bar-value">{{ s.value }}%</span>
+    </div>
+    <p class="note">Your score is 60% collection rate plus 40% member retention.</p>
+  </div>
+</ng-container>

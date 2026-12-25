@@ -2,7 +2,9 @@
   <button class="btn btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Close' : '+ New Claim' }}</button>
 </app-page-header>
 
-<div class="card form-card" *ngIf="showForm()">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="card form-card" *ngIf="!loading() && showForm()">
   <h3>New Claim</h3>
   <div class="form-row">
     <div class="field">
@@ -28,10 +30,10 @@
     <label>Amount Requested (Ksh)</label>
     <input type="number" [(ngModel)]="form.amountRequested" min="1" />
   </div>
-  <button class="btn btn-primary" (click)="submitClaim()">Submit Claim</button>
+  <button class="btn btn-primary" (click)="submitClaim()" [disabled]="saving()">{{ saving() ? 'Submitting…' : 'Submit Claim' }}</button>
 </div>
 
-<div class="card">
+<div class="card" *ngIf="!loading()">
   <table class="plain-table">
     <thead><tr><th>Claim #</th><th>Member</th><th>Type</th><th>Amount</th><th>Submitted</th><th>Status</th></tr></thead>
     <tbody>

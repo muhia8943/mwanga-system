@@ -2,9 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MockDataService } from '../../../core/services/mock-data.service';
+import { AgentService } from '../../../core/services/agent.service';
+import { PlanService } from '../../../core/services/plan.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PageHeaderComponent } from '../../../shared/components';
+import { Plan } from '../../../core/models';
 
 @Component({
   selector: 'app-register-member',
@@ -14,11 +16,12 @@ import { PageHeaderComponent } from '../../../shared/components';
   styleUrl: './register-member.component.css'
 })
 export class RegisterMemberComponent {
-  private data = inject(MockDataService);
+  private agent = inject(AgentService);
+  private planSvc = inject(PlanService);
   private notify = inject(NotificationService);
   private router = inject(Router);
 
-  readonly plans = this.data.plans;
+  readonly plans = signal<Plan[]>([]);
 
   fullName = '';
   email = '';
@@ -33,16 +36,32 @@ export class RegisterMemberComponent {
   mpesaCode = '';
   submitting = signal(false);
 
-  selectedPlanRates() {
-    return this.data.getPlanById(this.planId)?.gradeRates ?? [];
+  constructor() {
+    this.planSvc.list().then(p => this.plans.set(p)).catch(e => this.notify.error(e.message));
   }
 
-  submit(): void {
+  selectedPlanRates() {
+    return this.plans().find(p => p.id === this.planId)?.gradeRates ?? [];
+  }
+
+  onPlanChange(): void {
+    this.grade = ''; // grades belong to a plan, so clear the old choice
+  }
+
+  async submit(): Promise<void> {
     this.submitting.set(true);
-    setTimeout(() => {
-      this.submitting.set(false);
+    try {
+      await this.agent.registerMember({
+        fullName: this.fullName, phone: this.phone, idNumber: this.idNumber, dateOfBirth: this.dateOfBirth,
+        gender: this.gender, planId: this.planId, grade: this.grade, mpesaCode: this.mpesaCode,
+        email: this.email, maritalStatus: this.maritalStatus, villageOrTown: this.villageOrTown,
+      });
       this.notify.success(`${this.fullName} has been registered and is pending approval.`);
       this.router.navigate(['/agent/assigned-members']);
-    }, 700);
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.submitting.set(false);
+    }
   }
 }

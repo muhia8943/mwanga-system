@@ -6,9 +6,9 @@
     <div class="form-row">
       <div class="field">
         <label for="planId">Cover Plan</label>
-        <select id="planId" name="planId" [(ngModel)]="planId" required>
+        <select id="planId" name="planId" [(ngModel)]="planId" (ngModelChange)="onPlanChange()" required>
           <option value="" disabled selected>Select a plan</option>
-          <option *ngFor="let p of plans" [value]="p.id">{{ p.name }}</option>
+          <option *ngFor="let p of plans()" [value]="p.id">{{ p.name }}</option>
         </select>
       </div>
       <div class="field">
@@ -53,6 +53,7 @@
       <div class="field">
         <label for="email">Email Address</label>
         <input id="email" type="email" name="email" [(ngModel)]="email" placeholder="you@example.com">
+        <small class="hint">Add an email so the member can later sign in and see their own account.</small>
       </div>
     </div>
     <div class="form-row">
@@ -75,7 +76,7 @@
     <h3>Registration Fee</h3>
     <div class="field">
       <label for="mpesaCode">M-Pesa Payment Code (Ksh 200 Registration Fee)</label>
-      <input id="mpesaCode" type="text" name="mpesaCode" [(ngModel)]="mpesaCode" required placeholder="e.g. QU1AJS34HS">
+      <input id="mpesaCode" type="text" name="mpesaCode" [(ngModel)]="mpesaCode" required placeholder="e.g. QU1AJS34HS" pattern="[A-Za-z0-9]{10}" maxlength="10" title="The 10-character code from the M-Pesa confirmation SMS">
     </div>
 
     <div class="form-actions">

@@ -11,3 +11,18 @@ export interface Agent {
   totalCollected: number;
   performanceScore: number;
 }
+
+/** Live performance figures for one agent (from the agent_stats database view). */
+export interface AgentStats {
+  agentId: string;
+  agentCode: string;
+  region: string;
+  membersTotal: number;
+  membersActive: number;
+  totalCollected: number;
+  claimsFiled: number;
+  claimsResolved: number;
+  collectionRate: number;
+  retentionRate: number;
+  performanceScore: number;
+}
