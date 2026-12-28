@@ -14,8 +14,12 @@ export class SearchBarComponent {
   @Input() value = '';
   @Output() valueChange = new EventEmitter<string>();
 
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Waits for a short pause in typing so server-side searches are not fired on every key. */
   onInput(val: string): void {
     this.value = val;
-    this.valueChange.emit(val);
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.valueChange.emit(val), 300);
   }
 }

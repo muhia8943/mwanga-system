@@ -13,3 +13,5 @@ textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); borde
 .actions { display: flex; gap: 10px; margin-top: 14px; }
 .member-card .btn { margin-top: 10px; }
 @media (max-width: 980px) { .review-grid { grid-template-columns: 1fr; } .review-grid .member-card, .review-grid .review-card { grid-column: 1; } }
+
+.doc-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; }

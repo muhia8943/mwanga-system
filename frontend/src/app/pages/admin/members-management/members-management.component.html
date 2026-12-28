@@ -2,17 +2,19 @@
 
 <div class="card">
   <div class="toolbar">
-    <app-search-bar placeholder="Search by name or member number..." (valueChange)="search.set($event)"></app-search-bar>
+    <app-search-bar placeholder="Search name, member no., phone or ID number..." (valueChange)="setSearch($event)"></app-search-bar>
     <div class="filter-chips">
-      <button class="chip" [class.active]="statusFilter() === 'all'" (click)="statusFilter.set('all')">All</button>
-      <button class="chip" [class.active]="statusFilter() === 'active'" (click)="statusFilter.set('active')">Active</button>
-      <button class="chip" [class.active]="statusFilter() === 'pending'" (click)="statusFilter.set('pending')">Pending</button>
-      <button class="chip" [class.active]="statusFilter() === 'suspended'" (click)="statusFilter.set('suspended')">Suspended</button>
-      <button class="chip" [class.active]="statusFilter() === 'lapsed'" (click)="statusFilter.set('lapsed')">Lapsed</button>
+      <button class="chip" [class.active]="statusFilter() === 'all'" (click)="setStatus('all')">All</button>
+      <button class="chip" [class.active]="statusFilter() === 'active'" (click)="setStatus('active')">Active</button>
+      <button class="chip" [class.active]="statusFilter() === 'pending'" (click)="setStatus('pending')">Pending</button>
+      <button class="chip" [class.active]="statusFilter() === 'suspended'" (click)="setStatus('suspended')">Suspended</button>
+      <button class="chip" [class.active]="statusFilter() === 'lapsed'" (click)="setStatus('lapsed')">Lapsed</button>
     </div>
   </div>
 
-  <table class="plain-table">
+  <app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+  <table class="plain-table" *ngIf="!loading()">
     <thead><tr><th>Member #</th><th>Name</th><th>Plan</th><th>Grade</th><th>Balance</th><th>Status</th></tr></thead>
     <tbody>
       <tr *ngFor="let m of members()" (click)="openMember(m.id)">
@@ -25,5 +27,6 @@
       </tr>
     </tbody>
   </table>
-  <app-empty-state *ngIf="!members().length" title="No members found" message="Try a different search or filter."></app-empty-state>
+  <app-empty-state *ngIf="!loading() && !members().length" title="No members found" message="Try a different search or filter."></app-empty-state>
+  <app-pagination [page]="page()" [totalItems]="total()" [pageSize]="pageSize" (pageChange)="setPage($event)"></app-pagination>
 </div>

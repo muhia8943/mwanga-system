@@ -1,28 +1,52 @@
-<app-page-header [title]="agent()?.fullName ?? 'Agent'" subtitle="{{ agent()?.agentCode }} — {{ agent()?.region }} Region">
+<app-page-header [title]="agent()?.fullName ?? 'Agent'" subtitle="{{ agent()?.agentCode }}{{ agent()?.region ? ' — ' + agent()?.region + ' Region' : '' }}">
   <a routerLink="/admin/agents" class="btn btn-outline">← Back to Agents</a>
 </app-page-header>
 
-<div class="stats-grid" *ngIf="agent() as a">
-  <app-stat-card label="Performance Score" [value]="a.performanceScore + ' / 100'"></app-stat-card>
-  <app-stat-card label="Assigned Members" [value]="members().length"></app-stat-card>
-  <app-stat-card label="Total Collected" [value]="'Ksh ' + (a.totalCollected | number)"></app-stat-card>
-  <app-stat-card label="Claims Filed" [value]="claims().length"></app-stat-card>
-</div>
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+<app-empty-state *ngIf="!loading() && !agent()" title="Agent not found" message="This agent does not exist or is no longer an agent."></app-empty-state>
 
-<div class="card" *ngIf="agent() as a">
-  <h3>Contact</h3>
-  <div class="info-row"><span>Phone</span><strong>{{ a.phone }}</strong></div>
-  <div class="info-row"><span>Email</span><strong>{{ a.email }}</strong></div>
-  <div class="info-row"><span>Joined</span><strong>{{ a.joinedDate }}</strong></div>
-  <div class="info-row"><span>Status</span><app-status-badge [status]="a.isActive ? 'active' : 'suspended'"></app-status-badge></div>
-</div>
-
-<div class="card">
-  <h3>Registered Members</h3>
-  <div class="row" *ngFor="let m of members()" [routerLink]="['/admin/members', m.id]">
-    <span>{{ m.fullName }}</span>
-    <span>{{ m.memberNumber }}</span>
-    <app-status-badge [status]="m.status"></app-status-badge>
+<ng-container *ngIf="!loading() && agent() as a">
+  <div class="stats-grid">
+    <app-stat-card label="Performance Score" [value]="a.performanceScore + ' / 100'"></app-stat-card>
+    <app-stat-card label="Assigned Members" [value]="a.assignedMemberCount"></app-stat-card>
+    <app-stat-card label="Active Members" [value]="a.membersActive"></app-stat-card>
+    <app-stat-card label="Total Collected" [value]="'Ksh ' + (a.totalCollected | number)"></app-stat-card>
+    <app-stat-card label="Collection Rate" [value]="a.collectionRate + '%'"></app-stat-card>
+    <app-stat-card label="Claims Filed" [value]="a.claimsFiled"></app-stat-card>
   </div>
-  <app-empty-state *ngIf="!members().length" title="No members registered yet" message=""></app-empty-state>
-</div>
+
+  <div class="card">
+    <h3>Contact and Settings</h3>
+    <div class="info-row"><span>Phone</span><strong>{{ a.phone || '—' }}</strong></div>
+    <div class="info-row"><span>Email</span><strong>{{ a.email }}</strong></div>
+    <div class="info-row"><span>Joined</span><strong>{{ a.joinedDate }}</strong></div>
+    <div class="info-row"><span>Status</span><app-status-badge [status]="a.isActive ? 'active' : 'suspended'"></app-status-badge></div>
+    <div class="region-row">
+      <input type="text" [(ngModel)]="region" placeholder="Region" />
+      <button class="btn btn-sm btn-primary" [disabled]="busy()" (click)="saveRegion()">Save region</button>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-sm btn-outline" [disabled]="busy()" (click)="toggleActive()">{{ a.isActive ? 'Deactivate agent' : 'Reactivate agent' }}</button>
+      <button class="btn btn-sm btn-danger" [disabled]="busy()" (click)="confirmRemove.set(true)">Remove agent role</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Assigned Members</h3>
+    <div class="row" *ngFor="let m of members()" [routerLink]="['/admin/members', m.id]">
+      <span>{{ m.fullName }}</span>
+      <span>{{ m.memberNumber }}</span>
+      <app-status-badge [status]="m.status"></app-status-badge>
+    </div>
+    <app-empty-state *ngIf="!members().length" title="No members assigned yet" message="Assign members from a member's page."></app-empty-state>
+  </div>
+</ng-container>
+
+<app-confirm-dialog
+  [open]="confirmRemove()" [danger]="true"
+  title="Remove agent role"
+  message="This person will become a regular member again and their assigned members will have no agent. Continue?"
+  confirmLabel="Remove"
+  (confirmed)="removeAgent()"
+  (cancelled)="confirmRemove.set(false)">
+</app-confirm-dialog>

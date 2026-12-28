@@ -1,26 +1,37 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { MockDataService } from '../../../core/services/mock-data.service';
-import { PageHeaderComponent, StatCardComponent, StatusBadgeComponent } from '../../../shared/components';
+import { AdminService } from '../../../core/services/admin.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { PageHeaderComponent, StatCardComponent, StatusBadgeComponent, LoadingSpinnerComponent, EmptyStateComponent } from '../../../shared/components';
+import { AdminOverview, AuditLogEntry, Claim } from '../../../core/models';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule, PageHeaderComponent, StatCardComponent, StatusBadgeComponent],
+  imports: [CommonModule, RouterModule, PageHeaderComponent, StatCardComponent, StatusBadgeComponent, LoadingSpinnerComponent, EmptyStateComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
 export class AdminDashboardComponent {
-  private data = inject(MockDataService);
+  private admin = inject(AdminService);
+  private notify = inject(NotificationService);
 
-  readonly totalMembers = computed(() => this.data.members.length);
-  readonly activeMembers = computed(() => this.data.members.filter(m => m.status === 'active').length);
-  readonly totalAgents = computed(() => this.data.agents.length);
-  readonly totalCollected = computed(() => this.data.payments.filter(p => p.status === 'confirmed').reduce((s, p) => s + p.amount, 0));
-  readonly pendingClaims = computed(() => this.data.claims.filter(c => c.status === 'submitted' || c.status === 'under_review').length);
-  readonly pendingPayments = computed(() => this.data.payments.filter(p => p.status === 'pending').length);
+  readonly loading = signal(true);
+  readonly overview = signal<AdminOverview | null>(null);
+  readonly recentClaims = signal<Claim[]>([]);
+  readonly recentActivity = signal<AuditLogEntry[]>([]);
 
-  readonly recentClaims = computed(() => [...this.data.claims].sort((a, b) => b.submittedDate.localeCompare(a.submittedDate)).slice(0, 5));
-  readonly recentActivity = computed(() => [...this.data.auditLog].sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 6));
+  constructor() { this.load(); }
+
+  private async load(): Promise<void> {
+    try {
+      const [o, c, a] = await Promise.all([this.admin.overview(), this.admin.recentClaims(5), this.admin.recentActivity(6)]);
+      this.overview.set(o); this.recentClaims.set(c); this.recentActivity.set(a);
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
 }

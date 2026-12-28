@@ -1,8 +1,10 @@
 <app-page-header title="Documents" subtitle="Registration forms, ID copies and claim documents on file."></app-page-header>
 
 <div class="card">
-  <app-search-bar placeholder="Search by document name or member..." (valueChange)="search.set($event)"></app-search-bar>
-  <table class="plain-table">
+  <app-search-bar placeholder="Search by document name or member..." (valueChange)="setSearch($event)"></app-search-bar>
+  <app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+  <table class="plain-table" *ngIf="!loading()">
     <thead><tr><th>Document</th><th>Member</th><th>Type</th><th>Uploaded</th><th></th></tr></thead>
     <tbody>
       <tr *ngFor="let d of documents()">
@@ -10,9 +12,10 @@
         <td [routerLink]="['/admin/members', d.memberId]" class="link">{{ d.memberName }}</td>
         <td class="caps">{{ d.type.replace('_', ' ') }}</td>
         <td>{{ d.uploadedDate }}</td>
-        <td><a [href]="d.fileUrl" class="btn btn-sm btn-outline">View</a></td>
+        <td><button class="btn btn-sm btn-outline" (click)="open(d)">View</button></td>
       </tr>
     </tbody>
   </table>
-  <app-empty-state *ngIf="!documents().length" title="No documents found" message="Try a different search."></app-empty-state>
+  <app-empty-state *ngIf="!loading() && !documents().length" title="No documents found" message="Try a different search."></app-empty-state>
+  <app-pagination [page]="page()" [totalItems]="total()" [pageSize]="pageSize" (pageChange)="setPage($event)"></app-pagination>
 </div>

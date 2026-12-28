@@ -1,14 +1,28 @@
-<app-page-header title="Field Agents" subtitle="Agents registering and supporting members across regions."></app-page-header>
+<app-page-header title="Field Agents" subtitle="Agents registering and supporting members across regions.">
+  <button class="btn btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Close' : '+ Add Agent' }}</button>
+</app-page-header>
 
-<div class="card">
-  <app-search-bar placeholder="Search by name or region..." (valueChange)="search.set($event)"></app-search-bar>
+<div class="card add-card" *ngIf="showForm()">
+  <h3>Add an agent</h3>
+  <p class="hint">The person must already have registered an account. Enter the email they used.</p>
+  <div class="add-row">
+    <input type="email" placeholder="Email address" [(ngModel)]="newEmail" />
+    <input type="text" placeholder="Region (e.g. Kakamega)" [(ngModel)]="newRegion" />
+    <button class="btn btn-primary" [disabled]="saving()" (click)="addAgent()">{{ saving() ? 'Adding…' : 'Make agent' }}</button>
+  </div>
+</div>
+
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+<div class="card" *ngIf="!loading()">
+  <app-search-bar placeholder="Search by name, code or region..." (valueChange)="search.set($event)"></app-search-bar>
   <table class="plain-table">
     <thead><tr><th>Code</th><th>Name</th><th>Region</th><th>Members</th><th>Collected</th><th>Score</th><th>Status</th></tr></thead>
     <tbody>
       <tr *ngFor="let a of agents()" (click)="openAgent(a.id)">
         <td>{{ a.agentCode }}</td>
         <td>{{ a.fullName }}</td>
-        <td>{{ a.region }}</td>
+        <td>{{ a.region || '—' }}</td>
         <td>{{ a.assignedMemberCount }}</td>
         <td>Ksh {{ a.totalCollected | number }}</td>
         <td>{{ a.performanceScore }}</td>
@@ -16,5 +30,5 @@
       </tr>
     </tbody>
   </table>
-  <app-empty-state *ngIf="!agents().length" title="No agents found" message="Try a different search."></app-empty-state>
+  <app-empty-state *ngIf="!agents().length" title="No agents found" message="Add an agent, or try a different search."></app-empty-state>
 </div>

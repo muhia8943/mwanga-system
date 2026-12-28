@@ -1,56 +1,88 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { MockDataService } from '../../../core/services/mock-data.service';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { AdminService, ClaimFile } from '../../../core/services/admin.service';
+import { DocumentService } from '../../../core/services/document.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent } from '../../../../../../frontend/src/app/shared/components';
+import { PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent, LoadingSpinnerComponent, ConfirmDialogComponent } from '../../../shared/components';
+import { Claim, ClaimStatus, Member } from '../../../core/models';
+
+type ClaimView = Claim & { files: ClaimFile[] };
 
 @Component({
   selector: 'app-claim-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent],
+  imports: [CommonModule, FormsModule, RouterModule, PageHeaderComponent, StatusBadgeComponent, EmptyStateComponent, LoadingSpinnerComponent, ConfirmDialogComponent],
   templateUrl: './claim-review.component.html',
   styleUrl: './claim-review.component.css'
 })
 export class ClaimReviewComponent {
-  private data = inject(MockDataService);
+  private admin = inject(AdminService);
+  private docs = inject(DocumentService);
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private notify = inject(NotificationService);
 
   readonly claimId = this.route.snapshot.paramMap.get('id') ?? '';
-  readonly claim = computed(() => this.data.getClaimById(this.claimId));
-  readonly member = computed(() => this.data.getMemberById(this.claim()?.memberId ?? ''));
+  readonly loading = signal(true);
+  readonly busy = signal(false);
+  readonly claim = signal<ClaimView | null>(null);
+  readonly member = signal<Member | null>(null);
+  readonly confirmPaid = signal(false);
 
-  amountApproved = signal(this.claim()?.amountApproved ?? this.claim()?.amountRequested ?? 0);
-  reviewNotes = signal(this.claim()?.notes ?? '');
+  amountApproved: number | null = null;
+  reviewNotes = '';
 
-  approve(): void {
-    const c = this.claim();
-    if (!c) return;
-    c.status = 'approved';
-    c.amountApproved = this.amountApproved();
-    c.notes = this.reviewNotes();
-    c.reviewedDate = new Date().toISOString().slice(0, 10);
-    this.notify.success(`Claim ${c.claimNumber} approved.`);
-    this.router.navigate(['/admin/claims']);
+  constructor() { this.load(); }
+
+  private async load(): Promise<void> {
+    try {
+      const c = await this.admin.claim(this.claimId);
+      this.claim.set(c);
+      if (c) {
+        this.amountApproved = c.amountApproved ?? c.amountRequested;
+        this.reviewNotes = c.notes ?? '';
+        this.member.set(await this.admin.member(c.memberId));
+      }
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.loading.set(false);
+    }
   }
 
-  reject(): void {
-    const c = this.claim();
-    if (!c) return;
-    c.status = 'rejected';
-    c.notes = this.reviewNotes();
-    c.reviewedDate = new Date().toISOString().slice(0, 10);
-    this.notify.info(`Claim ${c.claimNumber} rejected.`);
-    this.router.navigate(['/admin/claims']);
+  private async decide(status: ClaimStatus, extra: { amountApproved?: number; notes?: string }, okMessage: string): Promise<boolean> {
+    this.busy.set(true);
+    try {
+      await this.admin.decideClaim(this.claimId, { status, ...extra });
+      this.claim.set(await this.admin.claim(this.claimId));
+      this.notify.success(okMessage);
+      return true;
+    } catch (e: any) {
+      this.notify.error(e.message);
+      return false;
+    } finally {
+      this.busy.set(false);
+    }
   }
 
-  markPaid(): void {
-    const c = this.claim();
-    if (!c) return;
-    c.status = 'paid';
-    this.notify.success(`Claim ${c.claimNumber} marked as paid.`);
+  startReview(): Promise<boolean> { return this.decide('under_review', {}, 'Claim marked as under review.'); }
+
+  approve(): Promise<boolean> {
+    return this.decide('approved', { amountApproved: Number(this.amountApproved) || 0, notes: this.reviewNotes }, 'Claim approved. The member has been notified.');
+  }
+
+  reject(): Promise<boolean> {
+    return this.decide('rejected', { notes: this.reviewNotes }, 'Claim rejected. The member has been notified.');
+  }
+
+  async markPaid(): Promise<void> {
+    this.confirmPaid.set(false);
+    await this.decide('paid', {}, 'Claim marked as paid.');
+  }
+
+  async openFile(f: ClaimFile): Promise<void> {
+    try { window.open(await this.docs.signedUrl(f.filePath), '_blank', 'noopener'); }
+    catch (e: any) { this.notify.error(e.message); }
   }
 }

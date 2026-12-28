@@ -1,5 +1,5 @@
 import {
-  AgentStats, AppNotification, Claim, Contribution, FamilyMember, GradeRate, Member, MemberDocument, Payment, Plan, Relationship
+  AdminAgent, AdminOverview, AuditLogEntry, PlanChangeRequest, AgentStats, AppNotification, Claim, Contribution, FamilyMember, GradeRate, Member, MemberDocument, Payment, Plan, Relationship
 } from './index';
 
 /* Database rows are snake_case; the UI models are camelCase. These mappers are the only place that knows both. */
@@ -77,5 +77,34 @@ export function toAgentStats(r: any): AgentStats {
     membersTotal: num(r.members_total), membersActive: num(r.members_active), totalCollected: num(r.total_collected),
     claimsFiled: num(r.claims_filed), claimsResolved: num(r.claims_resolved),
     collectionRate: num(r.collection_rate), retentionRate: num(r.retention_rate), performanceScore: num(r.performance_score),
+  };
+}
+
+export function toAuditEntry(r: any): AuditLogEntry {
+  return { id: r.id, actor: r.actor_name, actorRole: r.actor_role, action: r.action, target: r.target, timestamp: r.created_at };
+}
+
+export function toAdminOverview(r: any): AdminOverview {
+  return {
+    membersTotal: num(r.members_total), membersActive: num(r.members_active), membersPending: num(r.members_pending),
+    agentsTotal: num(r.agents_total), totalCollected: num(r.total_collected), paymentsPending: num(r.payments_pending),
+    claimsOpen: num(r.claims_open), claimsPaidOut: num(r.claims_paid_out), outstandingBalance: num(r.outstanding_balance),
+  };
+}
+
+export function toAdminAgent(r: any): AdminAgent {
+  return {
+    id: r.id, agentCode: r.agent_code, fullName: r.full_name || r.email, email: r.email, phone: r.phone,
+    region: r.region, isActive: r.is_active, joinedDate: (r.created_at as string).slice(0, 10),
+    assignedMemberCount: num(r.members_total), totalCollected: num(r.total_collected), performanceScore: num(r.performance_score),
+    membersActive: num(r.members_active), claimsFiled: num(r.claims_filed), claimsResolved: num(r.claims_resolved),
+    collectionRate: num(r.collection_rate), retentionRate: num(r.retention_rate),
+  };
+}
+
+export function toPlanChangeRequest(r: any): PlanChangeRequest {
+  return {
+    id: r.id, memberId: r.member_id, requestedPlanId: r.requested_plan_id,
+    requestedPlanName: r.plans?.name ?? '', requestedGrade: r.requested_grade ?? '', createdAt: r.created_at,
   };
 }

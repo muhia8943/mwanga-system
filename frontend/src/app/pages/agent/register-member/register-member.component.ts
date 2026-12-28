@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AgentService } from '../../../core/services/agent.service';
 import { PlanService } from '../../../core/services/plan.service';
+import { SettingsService } from '../../../core/services/settings.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PageHeaderComponent } from '../../../shared/components';
 import { Plan } from '../../../core/models';
@@ -21,7 +22,9 @@ export class RegisterMemberComponent {
   private notify = inject(NotificationService);
   private router = inject(Router);
 
+  private settings = inject(SettingsService);
   readonly plans = signal<Plan[]>([]);
+  readonly registrationFee = signal(200);
 
   fullName = '';
   email = '';
@@ -38,6 +41,7 @@ export class RegisterMemberComponent {
 
   constructor() {
     this.planSvc.list().then(p => this.plans.set(p)).catch(e => this.notify.error(e.message));
+    this.settings.load().then(s => this.registrationFee.set(s.registration_fee)).catch(() => { /* keep the default label */ });
   }
 
   selectedPlanRates() {

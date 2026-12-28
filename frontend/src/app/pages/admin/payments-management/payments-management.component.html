@@ -1,31 +1,56 @@
-<app-page-header title="Payments" subtitle="All member contributions and registration payments platform-wide."></app-page-header>
+<app-page-header title="Payments" subtitle="Confirm or reject payments recorded by members and agents."></app-page-header>
 
-<div class="stats-grid">
-  <app-stat-card label="Total Confirmed" [value]="'Ksh ' + (totalConfirmed() | number)" accent="success"></app-stat-card>
-  <app-stat-card label="Pending Confirmation" [value]="pendingCount()" accent="gold"></app-stat-card>
-  <app-stat-card label="Total Transactions" [value]="data.payments.length"></app-stat-card>
+<div class="stats-grid" *ngIf="overview() as o">
+  <app-stat-card label="Total Confirmed" [value]="'Ksh ' + (o.totalCollected | number)" accent="success"></app-stat-card>
+  <app-stat-card label="Pending Confirmation" [value]="o.paymentsPending" accent="gold"></app-stat-card>
+  <app-stat-card label="Outstanding Balances" [value]="'Ksh ' + (o.outstandingBalance | number)" accent="danger"></app-stat-card>
 </div>
 
 <div class="card">
-  <app-search-bar placeholder="Search by member or M-Pesa code..." (valueChange)="search.set($event)"></app-search-bar>
-  <table class="plain-table">
-    <thead><tr><th>Member</th><th>Amount</th><th>Method</th><th>Reference</th><th>Date</th><th>Status</th><th></th></tr></thead>
+  <div class="toolbar">
+    <app-search-bar placeholder="Search by member or M-Pesa code..." (valueChange)="setSearch($event)"></app-search-bar>
+    <div class="filter-chips">
+      <button class="chip" [class.active]="statusFilter() === 'pending'" (click)="setStatus('pending')">Pending</button>
+      <button class="chip" [class.active]="statusFilter() === 'confirmed'" (click)="setStatus('confirmed')">Confirmed</button>
+      <button class="chip" [class.active]="statusFilter() === 'failed'" (click)="setStatus('failed')">Failed</button>
+      <button class="chip" [class.active]="statusFilter() === 'all'" (click)="setStatus('all')">All</button>
+    </div>
+  </div>
+
+  <app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+  <table class="plain-table" *ngIf="!loading()">
+    <thead><tr><th>Member</th><th>Amount</th><th>Type</th><th>Method</th><th>Reference</th><th>Date</th><th>Status</th><th></th></tr></thead>
     <tbody>
       <tr *ngFor="let p of payments()">
         <td>{{ p.memberName }}</td>
         <td>Ksh {{ p.amount | number }}</td>
+        <td>{{ p.purpose === 'registration_fee' ? 'Registration fee' : 'Contribution' }}</td>
         <td class="caps">{{ p.method }}</td>
         <td>{{ p.mpesaCode || '—' }}</td>
         <td>{{ p.date }}</td>
         <td><app-status-badge [status]="p.status"></app-status-badge></td>
         <td class="actions-cell">
           <ng-container *ngIf="p.status === 'pending'">
-            <button class="btn btn-sm btn-primary" (click)="confirm(p.id)">Confirm</button>
-            <button class="btn btn-sm btn-outline" (click)="reject(p.id)">Reject</button>
+            <button class="btn btn-sm btn-primary" [disabled]="busy()" (click)="ask(p, 'confirmed')">Confirm</button>
+            <button class="btn btn-sm btn-outline" [disabled]="busy()" (click)="ask(p, 'failed')">Reject</button>
           </ng-container>
         </td>
       </tr>
     </tbody>
   </table>
-  <app-empty-state *ngIf="!payments().length" title="No payments found" message="Try a different search."></app-empty-state>
+  <app-empty-state *ngIf="!loading() && !payments().length" title="No payments found" message="Try a different search or filter."></app-empty-state>
+  <app-pagination [page]="page()" [totalItems]="total()" [pageSize]="pageSize" (pageChange)="setPage($event)"></app-pagination>
 </div>
+
+<app-confirm-dialog
+  [open]="!!pendingAction()"
+  [danger]="pendingAction()?.status === 'failed'"
+  [title]="pendingAction()?.status === 'confirmed' ? 'Confirm payment' : 'Reject payment'"
+  [message]="pendingAction()?.status === 'confirmed'
+     ? 'Check the M-Pesa code against your statement first. A confirmed payment settles the member\'s oldest unpaid contributions and cannot be undone.'
+     : 'The member will be told that this payment could not be confirmed. This cannot be undone.'"
+  [confirmLabel]="pendingAction()?.status === 'confirmed' ? 'Confirm payment' : 'Reject payment'"
+  (confirmed)="decide()"
+  (cancelled)="pendingAction.set(null)">
+</app-confirm-dialog>

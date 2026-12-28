@@ -2,17 +2,20 @@
 
 <div class="card">
   <div class="toolbar">
-    <app-search-bar placeholder="Search by actor, action or target..." (valueChange)="search.set($event)"></app-search-bar>
+    <app-search-bar placeholder="Search by actor, action or target..." (valueChange)="setSearch($event)"></app-search-bar>
     <div class="filter-chips">
-      <button class="chip" [class.active]="roleFilter() === 'all'" (click)="roleFilter.set('all')">All</button>
-      <button class="chip" [class.active]="roleFilter() === 'admin'" (click)="roleFilter.set('admin')">Admin</button>
-      <button class="chip" [class.active]="roleFilter() === 'agent'" (click)="roleFilter.set('agent')">Agent</button>
-      <button class="chip" [class.active]="roleFilter() === 'member'" (click)="roleFilter.set('member')">Member</button>
+      <button class="chip" [class.active]="roleFilter() === 'all'" (click)="setRole('all')">All</button>
+      <button class="chip" [class.active]="roleFilter() === 'admin'" (click)="setRole('admin')">Admin</button>
+      <button class="chip" [class.active]="roleFilter() === 'agent'" (click)="setRole('agent')">Agent</button>
+      <button class="chip" [class.active]="roleFilter() === 'member'" (click)="setRole('member')">Member</button>
+      <button class="chip" [class.active]="roleFilter() === 'system'" (click)="setRole('system')">System</button>
     </div>
   </div>
 
-  <table class="plain-table">
-    <thead><tr><th>Actor</th><th>Role</th><th>Action</th><th>Target</th><th>Timestamp</th></tr></thead>
+  <app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+
+  <table class="plain-table" *ngIf="!loading()">
+    <thead><tr><th>Actor</th><th>Role</th><th>Action</th><th>Target</th><th>When</th></tr></thead>
     <tbody>
       <tr *ngFor="let e of entries()">
         <td>{{ e.actor }}</td>
@@ -23,5 +26,6 @@
       </tr>
     </tbody>
   </table>
-  <app-empty-state *ngIf="!entries().length" title="No activity found" message="Try a different search or filter."></app-empty-state>
+  <app-empty-state *ngIf="!loading() && !entries().length" title="No activity found" message="Try a different search or filter."></app-empty-state>
+  <app-pagination [page]="page()" [totalItems]="total()" [pageSize]="pageSize" (pageChange)="setPage($event)"></app-pagination>
 </div>

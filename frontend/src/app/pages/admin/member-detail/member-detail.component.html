@@ -2,15 +2,60 @@
   <a routerLink="/admin/members" class="btn btn-outline">← Back to Members</a>
 </app-page-header>
 
-<div *ngIf="member() as m">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+<app-empty-state *ngIf="!loading() && !member()" title="Member not found" message="This member does not exist or was removed."></app-empty-state>
+
+<div *ngIf="!loading() && member() as m">
   <div class="action-bar">
     <app-status-badge [status]="m.status"></app-status-badge>
-    <button class="btn btn-sm btn-primary" (click)="requestStatusChange('active')" *ngIf="m.status !== 'active'">Activate</button>
-    <button class="btn btn-sm btn-outline" (click)="requestStatusChange('suspended')" *ngIf="m.status !== 'suspended'">Suspend</button>
-    <button class="btn btn-sm btn-danger" (click)="requestStatusChange('lapsed')" *ngIf="m.status !== 'lapsed'">Mark Lapsed</button>
+    <button class="btn btn-sm btn-primary" [disabled]="busy()" (click)="requestStatusChange('active')" *ngIf="m.status !== 'active'">Activate</button>
+    <button class="btn btn-sm btn-outline" [disabled]="busy()" (click)="requestStatusChange('suspended')" *ngIf="m.status !== 'suspended'">Suspend</button>
+    <button class="btn btn-sm btn-danger" [disabled]="busy()" (click)="requestStatusChange('lapsed')" *ngIf="m.status !== 'lapsed'">Mark Lapsed</button>
   </div>
 
   <div class="detail-grid">
+
+    <div class="card" *ngIf="requests().length">
+      <h3>Plan Change Requests</h3>
+      <div class="row" *ngFor="let r of requests()">
+        <span>{{ r.requestedPlanName }} — {{ r.requestedGrade }}</span>
+        <span>{{ r.createdAt | date:'mediumDate' }}</span>
+        <span>
+          <button class="btn btn-sm btn-primary" [disabled]="busy()" (click)="resolveRequest(r, true)">Approve</button>
+          <button class="btn btn-sm btn-outline" [disabled]="busy()" (click)="resolveRequest(r, false)">Decline</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Plan and Grade</h3>
+      <div class="field">
+        <label>Plan</label>
+        <select [(ngModel)]="editPlanId" (ngModelChange)="onPlanChange()">
+          <option value="">Select a plan</option>
+          <option *ngFor="let p of plans()" [value]="p.id">{{ p.name }}{{ p.isActive ? '' : ' (inactive)' }}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Grade</label>
+        <select [(ngModel)]="editGrade" [disabled]="!editPlanId">
+          <option value="">Select a grade</option>
+          <option *ngFor="let g of gradesForEdit()" [value]="g.grade">{{ g.label }} — Ksh {{ g.monthlyAmount }}/mo</option>
+        </select>
+      </div>
+      <button class="btn btn-sm btn-primary" [disabled]="busy()" (click)="savePlan()">Save plan</button>
+    </div>
+
+    <div class="card">
+      <h3>Assigned Agent</h3>
+      <div class="field">
+        <select [(ngModel)]="editAgentId">
+          <option value="">No agent</option>
+          <option *ngFor="let a of agents()" [value]="a.id">{{ a.fullName }} ({{ a.agentCode }}){{ a.isActive ? '' : ' - inactive' }}</option>
+        </select>
+      </div>
+      <button class="btn btn-sm btn-primary" [disabled]="busy()" (click)="saveAgent()">Save agent</button>
+    </div>
     <div class="card">
       <h3>Member Details</h3>
       <div class="info-row"><span>Phone</span><strong>{{ m.phone }}</strong></div>
@@ -20,9 +65,10 @@
       <div class="info-row"><span>Marital Status</span><strong>{{ m.maritalStatus }}</strong></div>
       <div class="info-row"><span>Village/Town</span><strong>{{ m.villageOrTown }}</strong></div>
       <div class="info-row"><span>Grade</span><strong>{{ m.grade }}</strong></div>
+      <div class="info-row"><span>Plan</span><strong>{{ m.planName || "None" }}</strong></div>
       <div class="info-row"><span>Joined</span><strong>{{ m.joinedDate }}</strong></div>
       <div class="info-row"><span>Balance</span><strong>Ksh {{ m.balance | number }}</strong></div>
-      <div class="info-row" *ngIf="agent() as a"><span>Registered By</span><strong>{{ a.fullName }}</strong></div>
+      <div class="info-row" *ngIf="agent() as a"><span>Assigned Agent</span><a [routerLink]="['/admin/agents', a.id]"><strong>{{ a.fullName }}</strong></a></div>
     </div>
 
     <div class="card">
@@ -61,6 +107,7 @@
         <span>{{ d.name }}</span>
         <span class="caps">{{ d.type.replace('_', ' ') }}</span>
         <span>{{ d.uploadedDate }}</span>
+        <button class="btn btn-sm btn-outline" (click)="openDocument(d.filePath)">View</button>
       </div>
       <app-empty-state *ngIf="!documents().length" title="No documents on file" message=""></app-empty-state>
     </div>

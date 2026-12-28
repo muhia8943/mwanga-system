@@ -2,7 +2,10 @@
   <a routerLink="/admin/claims" class="btn btn-outline">← Back to Claims</a>
 </app-page-header>
 
-<div class="review-grid" *ngIf="claim() as c">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+<app-empty-state *ngIf="!loading() && !claim()" title="Claim not found" message=""></app-empty-state>
+
+<div class="review-grid" *ngIf="!loading() && claim() as c">
   <div class="card">
     <div class="top-row">
       <app-status-badge [status]="c.status"></app-status-badge>
@@ -12,12 +15,16 @@
     <p>{{ c.description }}</p>
     <div class="info-row"><span>Amount Requested</span><strong>Ksh {{ c.amountRequested | number }}</strong></div>
     <div class="info-row" *ngIf="c.amountApproved"><span>Amount Approved</span><strong>Ksh {{ c.amountApproved | number }}</strong></div>
+    <div class="info-row" *ngIf="c.notes && c.status !== 'submitted' && c.status !== 'under_review'"><span>Review notes</span><strong>{{ c.notes }}</strong></div>
     <div class="info-row"><span>Submitted</span><strong>{{ c.submittedDate }}</strong></div>
     <div class="info-row" *ngIf="c.reviewedDate"><span>Reviewed</span><strong>{{ c.reviewedDate }}</strong></div>
 
     <h3>Supporting Documents</h3>
-    <div class="doc-row" *ngFor="let d of c.documents">{{ d }}</div>
-    <app-empty-state *ngIf="!c.documents.length" title="No documents attached" message=""></app-empty-state>
+    <div class="doc-row" *ngFor="let f of c.files">
+      <span>{{ f.name }}</span>
+      <button class="btn btn-sm btn-outline" (click)="openFile(f)">View</button>
+    </div>
+    <app-empty-state *ngIf="!c.files.length" title="No documents attached" message=""></app-empty-state>
   </div>
 
   <div class="card member-card" *ngIf="member() as m">
@@ -31,23 +38,33 @@
 
   <div class="card review-card" *ngIf="c.status === 'submitted' || c.status === 'under_review'">
     <h3>Review Decision</h3>
+    <button class="btn btn-sm btn-outline" *ngIf="c.status === 'submitted'" [disabled]="busy()" (click)="startReview()">Mark as under review</button>
     <div class="field">
       <label>Approved Amount (Ksh)</label>
-      <input type="number" [ngModel]="amountApproved()" (ngModelChange)="amountApproved.set($event)" min="0" />
+      <input type="number" [(ngModel)]="amountApproved" min="0" [max]="c.amountRequested" />
     </div>
     <div class="field">
-      <label>Notes</label>
-      <textarea rows="3" [ngModel]="reviewNotes()" (ngModelChange)="reviewNotes.set($event)" placeholder="Internal review notes..."></textarea>
+      <label>Notes (required when rejecting)</label>
+      <textarea rows="3" [(ngModel)]="reviewNotes" placeholder="Review notes..."></textarea>
     </div>
     <div class="actions">
-      <button class="btn btn-primary" (click)="approve()">Approve</button>
-      <button class="btn btn-danger" (click)="reject()">Reject</button>
+      <button class="btn btn-primary" [disabled]="busy()" (click)="approve()">Approve</button>
+      <button class="btn btn-danger" [disabled]="busy()" (click)="reject()">Reject</button>
     </div>
   </div>
 
   <div class="card" *ngIf="c.status === 'approved'">
     <h3>Payout</h3>
     <p>This claim has been approved. Mark it as paid once disbursement is complete.</p>
-    <button class="btn btn-gold" (click)="markPaid()">Mark as Paid</button>
+    <button class="btn btn-gold" [disabled]="busy()" (click)="confirmPaid.set(true)">Mark as Paid</button>
   </div>
 </div>
+
+<app-confirm-dialog
+  [open]="confirmPaid()"
+  title="Mark claim as paid"
+  message="Only do this after the money has actually been sent. A paid claim cannot be changed."
+  confirmLabel="Mark as paid"
+  (confirmed)="markPaid()"
+  (cancelled)="confirmPaid.set(false)">
+</app-confirm-dialog>

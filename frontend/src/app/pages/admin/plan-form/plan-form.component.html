@@ -2,7 +2,10 @@
   <a routerLink="/admin/plans" class="btn btn-outline">← Back to Plans</a>
 </app-page-header>
 
-<div class="card">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+<app-empty-state *ngIf="notFound()" title="Plan not found" message=""></app-empty-state>
+
+<div class="card" *ngIf="!loading() && !notFound()">
   <div class="form-row">
     <div class="field">
       <label>Plan Name</label>
@@ -42,6 +45,6 @@
   <button type="button" class="btn btn-sm btn-outline" (click)="addGrade()">+ Add Grade</button>
 
   <div class="actions">
-    <button class="btn btn-primary" (click)="save()">{{ isEdit ? 'Save Changes' : 'Create Plan' }}</button>
+    <button class="btn btn-primary" [disabled]="saving()" (click)="save()">{{ saving() ? 'Saving…' : (isEdit ? 'Save Changes' : 'Create Plan') }}</button>
   </div>
 </div>

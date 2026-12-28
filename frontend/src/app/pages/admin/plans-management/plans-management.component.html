@@ -2,8 +2,11 @@
   <a routerLink="/admin/plans/new" class="btn btn-primary">+ New Plan</a>
 </app-page-header>
 
-<div class="plans-grid">
-  <div class="card plan-card" *ngFor="let p of data.plans">
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
+<app-empty-state *ngIf="!loading() && !plans().length" title="No plans yet" message="Create your first plan."></app-empty-state>
+
+<div class="plans-grid" *ngIf="!loading()">
+  <div class="card plan-card" *ngFor="let p of plans()">
     <div class="plan-top">
       <div>
         <h3>{{ p.name }}</h3>

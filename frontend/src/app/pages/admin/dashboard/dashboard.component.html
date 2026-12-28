@@ -1,30 +1,37 @@
 <app-page-header title="Admin Dashboard" subtitle="An overview of Mwanga Comforts membership, collections and claims."></app-page-header>
 
-<div class="stats-grid">
-  <app-stat-card label="Total Members" [value]="totalMembers()" accent="burgundy"></app-stat-card>
-  <app-stat-card label="Active Members" [value]="activeMembers()" accent="success"></app-stat-card>
-  <app-stat-card label="Field Agents" [value]="totalAgents()" accent="gold"></app-stat-card>
-  <app-stat-card label="Total Collected" [value]="'Ksh ' + (totalCollected() | number)" accent="success"></app-stat-card>
-  <app-stat-card label="Pending Claims" [value]="pendingClaims()" accent="danger"></app-stat-card>
-  <app-stat-card label="Unconfirmed Payments" [value]="pendingPayments()" accent="gold"></app-stat-card>
-</div>
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
 
-<div class="two-col">
-  <div class="card">
-    <h3>Recent Claims</h3>
-    <div class="row" *ngFor="let c of recentClaims()" [routerLink]="['/admin/claims', c.id]">
-      <span class="num">{{ c.claimNumber }}</span>
-      <span>{{ c.memberName }}</span>
-      <span>Ksh {{ c.amountRequested | number }}</span>
-      <app-status-badge [status]="c.status"></app-status-badge>
+<ng-container *ngIf="!loading() && overview() as o">
+  <div class="stats-grid">
+    <app-stat-card label="Total Members" [value]="o.membersTotal" accent="burgundy"></app-stat-card>
+    <app-stat-card label="Active Members" [value]="o.membersActive" accent="success"></app-stat-card>
+    <app-stat-card label="Awaiting Approval" [value]="o.membersPending" accent="gold"></app-stat-card>
+    <app-stat-card label="Field Agents" [value]="o.agentsTotal" accent="gold"></app-stat-card>
+    <app-stat-card label="Total Collected" [value]="'Ksh ' + (o.totalCollected | number)" accent="success"></app-stat-card>
+    <app-stat-card label="Open Claims" [value]="o.claimsOpen" accent="danger"></app-stat-card>
+    <app-stat-card label="Unconfirmed Payments" [value]="o.paymentsPending" accent="gold"></app-stat-card>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Recent Claims</h3>
+      <div class="row" *ngFor="let c of recentClaims()" [routerLink]="['/admin/claims', c.id]">
+        <span class="num">{{ c.claimNumber }}</span>
+        <span>{{ c.memberName }}</span>
+        <span>Ksh {{ c.amountRequested | number }}</span>
+        <app-status-badge [status]="c.status"></app-status-badge>
+      </div>
+      <app-empty-state *ngIf="!recentClaims().length" title="No claims yet" message=""></app-empty-state>
+    </div>
+    <div class="card">
+      <h3>Recent Activity</h3>
+      <div class="activity-row" *ngFor="let a of recentActivity()">
+        <strong>{{ a.actor }}</strong>
+        <span>{{ a.action }} — {{ a.target }}</span>
+        <time>{{ a.timestamp | date:'short' }}</time>
+      </div>
+      <app-empty-state *ngIf="!recentActivity().length" title="No activity yet" message=""></app-empty-state>
     </div>
   </div>
-  <div class="card">
-    <h3>Recent Activity</h3>
-    <div class="activity-row" *ngFor="let a of recentActivity()">
-      <strong>{{ a.actor }}</strong>
-      <span>{{ a.action }} — {{ a.target }}</span>
-      <time>{{ a.timestamp | date:'short' }}</time>
-    </div>
-  </div>
-</div>
+</ng-container>

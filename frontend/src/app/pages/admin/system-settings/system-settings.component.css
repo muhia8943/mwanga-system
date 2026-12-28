@@ -4,3 +4,8 @@
 .toggle-row { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; margin-bottom: 14px; }
 .hint { font-size: 0.82rem; color: var(--ink-soft); }
 .actions { margin-top: 20px; }
+
+.billing { margin-top: 16px; }
+.task-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #eee6d8; }
+.task-row small { display: block; color: #6b5d50; margin-top: 2px; max-width: 560px; }
+code { background: #f4ecdc; padding: 1px 5px; border-radius: 4px; }

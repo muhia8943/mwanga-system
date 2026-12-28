@@ -2,10 +2,10 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 
-import { AuthLayoutComponent } from '../../../frontend/src/app/layouts/auth-layout/auth-layout.component';
+import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { MemberLayoutComponent } from './layouts/member-layout/member-layout.component';
-import { AgentLayoutComponent } from '../../../frontend/src/app/layouts/agent-layout/agent-layout.component';
-import { AdminLayoutComponent } from '../../../frontend/src/app/layouts/admin-layout/admin-layout.component';
+import { AgentLayoutComponent } from './layouts/agent-layout/agent-layout.component';
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 
 import { LoginComponent } from './pages/auth/login/login.component';
 import { RegisterComponent } from './pages/auth/register/register.component';
@@ -13,16 +13,16 @@ import { ForgotPasswordComponent } from './pages/auth/forgot-password/forgot-pas
 import { ResetPasswordComponent } from './pages/auth/reset-password/reset-password.component';
 
 import { MemberDashboardComponent } from './pages/member/dashboard/dashboard.component';
-import { MemberProfileComponent } from '../../../frontend/src/app/pages/member/profile/profile.component';
+import { MemberProfileComponent } from './pages/member/profile/profile.component';
 import { PlanSelectionComponent } from './pages/member/plan-selection/plan-selection.component';
 import { FamilyMembersComponent } from './pages/member/family-members/family-members.component';
 import { FamilyMemberFormComponent } from './pages/member/family-member-form/family-member-form.component';
 import { ContributionsComponent } from './pages/member/contributions/contributions.component';
 import { MakePaymentComponent } from './pages/member/make-payment/make-payment.component';
 import { ClaimsComponent } from './pages/member/claims/claims.component';
-import { ClaimFormComponent } from '../../../frontend/src/app/pages/member/claim-form/claim-form.component';
-import { ClaimDetailComponent } from '../../../frontend/src/app/pages/member/claim-detail/claim-detail.component';
-import { DocumentsComponent } from '../../../frontend/src/app/pages/member/documents/documents.component';
+import { ClaimFormComponent } from './pages/member/claim-form/claim-form.component';
+import { ClaimDetailComponent } from './pages/member/claim-detail/claim-detail.component';
+import { DocumentsComponent } from './pages/member/documents/documents.component';
 import { NotificationsComponent } from './pages/member/notifications/notifications.component';
 
 import { AgentDashboardComponent } from './pages/agent/dashboard/dashboard.component';
@@ -30,7 +30,7 @@ import { RegisterMemberComponent } from './pages/agent/register-member/register-
 import { AssignedMembersComponent } from './pages/agent/assigned-members/assigned-members.component';
 import { AgentMemberDetailComponent } from './pages/agent/member-detail/member-detail.component';
 import { PaymentTrackingComponent } from './pages/agent/payment-tracking/payment-tracking.component';
-import { FollowUpsComponent } from '../../../frontend/src/app/pages/agent/follow-ups/follow-ups.component';
+import { FollowUpsComponent } from './pages/agent/follow-ups/follow-ups.component';
 import { ClaimsSubmissionComponent } from './pages/agent/claims-submission/claims-submission.component';
 import { PerformanceComponent } from './pages/agent/performance/performance.component';
 
@@ -44,7 +44,7 @@ import { PlanFormComponent } from './pages/admin/plan-form/plan-form.component';
 import { PaymentsManagementComponent } from './pages/admin/payments-management/payments-management.component';
 import { ClaimsManagementComponent } from './pages/admin/claims-management/claims-management.component';
 import { ClaimReviewComponent } from './pages/admin/claim-review/claim-review.component';
-import { ReportsComponent } from '../../../frontend/src/app/pages/admin/reports/reports.component';
+import { ReportsComponent } from './pages/admin/reports/reports.component';
 import { DocumentsManagementComponent } from './pages/admin/documents-management/documents-management.component';
 import { SystemSettingsComponent } from './pages/admin/system-settings/system-settings.component';
 import { AuditLogComponent } from './pages/admin/audit-log/audit-log.component';

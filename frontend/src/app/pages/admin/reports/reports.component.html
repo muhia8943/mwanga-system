@@ -1,43 +1,52 @@
 <app-page-header title="Reports" subtitle="Platform-wide financial and membership insights.">
-  <button class="btn btn-outline" (click)="exportCsv()">Export Members CSV</button>
+  <button class="btn btn-outline" [disabled]="exporting()" (click)="exportCsv()">{{ exporting() ? 'Exporting…' : 'Export Members CSV' }}</button>
 </app-page-header>
 
-<div class="stats-grid">
-  <app-stat-card label="Total Collected" [value]="'Ksh ' + (totalCollected() | number)" accent="success"></app-stat-card>
-  <app-stat-card label="Claims Paid Out" [value]="'Ksh ' + (totalPaidClaims() | number)" accent="danger"></app-stat-card>
-  <app-stat-card label="Net Position" [value]="'Ksh ' + (netPosition() | number)" accent="gold"></app-stat-card>
-</div>
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
 
-<div class="two-col">
-  <div class="card">
-    <h3>Members by Plan</h3>
-    <div class="bar-row" *ngFor="let p of byPlan()">
-      <span class="bar-label">{{ p.name }}</span>
-      <div class="bar-track"><div class="bar-fill" [style.width.%]="(p.members / maxByPlan()) * 100"></div></div>
-      <span class="bar-value">{{ p.members }}</span>
+<ng-container *ngIf="!loading() && overview() as o">
+  <div class="stats-grid">
+    <app-stat-card label="Total Collected" [value]="'Ksh ' + (o.totalCollected | number)" accent="success"></app-stat-card>
+    <app-stat-card label="Claims Paid Out" [value]="'Ksh ' + (o.claimsPaidOut | number)" accent="danger"></app-stat-card>
+    <app-stat-card label="Net Position" [value]="'Ksh ' + (netPosition() | number)" accent="gold"></app-stat-card>
+    <app-stat-card label="Owed by Members" [value]="'Ksh ' + (o.outstandingBalance | number)" accent="danger"></app-stat-card>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Members by Plan</h3>
+      <div class="bar-row" *ngFor="let p of byPlan()">
+        <span class="bar-label">{{ p.name }}</span>
+        <div class="bar-track"><div class="bar-fill" [style.width.%]="(p.members / maxByPlan()) * 100"></div></div>
+        <span class="bar-value">{{ p.members }}</span>
+      </div>
+      <app-empty-state *ngIf="!byPlan().length" title="No data yet" message=""></app-empty-state>
+    </div>
+    <div class="card">
+      <h3>Members by Village / Town</h3>
+      <div class="bar-row" *ngFor="let r of byRegion()">
+        <span class="bar-label">{{ r.region }}</span>
+        <div class="bar-track"><div class="bar-fill gold" [style.width.%]="(r.count / maxByRegion()) * 100"></div></div>
+        <span class="bar-value">{{ r.count }}</span>
+      </div>
+      <app-empty-state *ngIf="!byRegion().length" title="No data yet" message=""></app-empty-state>
     </div>
   </div>
-  <div class="card">
-    <h3>Members by Region</h3>
-    <div class="bar-row" *ngFor="let r of byRegion()">
-      <span class="bar-label">{{ r.region }}</span>
-      <div class="bar-track"><div class="bar-fill gold" [style.width.%]="(r.count / maxByRegion()) * 100"></div></div>
-      <span class="bar-value">{{ r.count }}</span>
-    </div>
-  </div>
-</div>
 
-<div class="card">
-  <h3>Agent Performance</h3>
-  <table class="plain-table">
-    <thead><tr><th>Agent</th><th>Members</th><th>Collected</th><th>Score</th></tr></thead>
-    <tbody>
-      <tr *ngFor="let a of byAgent()">
-        <td>{{ a.name }}</td>
-        <td>{{ a.members }}</td>
-        <td>Ksh {{ a.collected | number }}</td>
-        <td>{{ a.score }}</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+  <div class="card">
+    <h3>Agent Performance</h3>
+    <table class="plain-table">
+      <thead><tr><th>Agent</th><th>Members</th><th>Collected</th><th>Collection rate</th><th>Score</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let a of byAgent()">
+          <td>{{ a.fullName }}</td>
+          <td>{{ a.assignedMemberCount }}</td>
+          <td>Ksh {{ a.totalCollected | number }}</td>
+          <td>{{ a.collectionRate }}%</td>
+          <td>{{ a.performanceScore }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <app-empty-state *ngIf="!byAgent().length" title="No agents yet" message=""></app-empty-state>
+  </div>
+</ng-container>

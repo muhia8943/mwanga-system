@@ -1,48 +1,72 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MockDataService } from '../../../core/services/mock-data.service';
-import { PageHeaderComponent, StatCardComponent } from '../../../shared/components';
+import { AdminService } from '../../../core/services/admin.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { PageHeaderComponent, StatCardComponent, LoadingSpinnerComponent, EmptyStateComponent } from '../../../shared/components';
+import { AdminAgent, AdminOverview } from '../../../core/models';
+
+/** Quotes a CSV cell and neutralises spreadsheet formulas (=, +, -, @) so exported names cannot run code in Excel. */
+function csvCell(v: string | number): string {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
 
 @Component({
   selector: 'app-reports',
   standalone: true,
-  imports: [CommonModule, PageHeaderComponent, StatCardComponent],
+  imports: [CommonModule, PageHeaderComponent, StatCardComponent, LoadingSpinnerComponent, EmptyStateComponent],
   templateUrl: './reports.component.html',
   styleUrl: './reports.component.css'
 })
 export class ReportsComponent {
-  private data = inject(MockDataService);
+  private admin = inject(AdminService);
+  private notify = inject(NotificationService);
 
-  readonly totalCollected = computed(() => this.data.payments.filter(p => p.status === 'confirmed').reduce((s, p) => s + p.amount, 0));
-  readonly totalPaidClaims = computed(() => this.data.claims.filter(c => c.status === 'paid').reduce((s, c) => s + (c.amountApproved ?? 0), 0));
-  readonly netPosition = computed(() => this.totalCollected() - this.totalPaidClaims());
+  readonly loading = signal(true);
+  readonly exporting = signal(false);
+  readonly overview = signal<AdminOverview | null>(null);
+  readonly byPlan = signal<{ name: string; members: number }[]>([]);
+  readonly byRegion = signal<{ region: string; count: number }[]>([]);
+  readonly byAgent = signal<AdminAgent[]>([]);
 
-  readonly byPlan = computed(() => this.data.plans.map(p => ({
-    name: p.name,
-    members: this.data.members.filter(m => m.planId === p.id).length
-  })));
-
-  readonly byRegion = computed(() => {
-    const map = new Map<string, number>();
-    for (const m of this.data.members) map.set(m.villageOrTown, (map.get(m.villageOrTown) ?? 0) + 1);
-    return Array.from(map.entries()).map(([region, count]) => ({ region, count }));
-  });
-
-  readonly byAgent = computed(() => this.data.agents.map(a => ({ name: a.fullName, collected: a.totalCollected, members: a.assignedMemberCount, score: a.performanceScore })));
-
+  readonly netPosition = computed(() => (this.overview()?.totalCollected ?? 0) - (this.overview()?.claimsPaidOut ?? 0));
   readonly maxByPlan = computed(() => Math.max(1, ...this.byPlan().map(p => p.members)));
   readonly maxByRegion = computed(() => Math.max(1, ...this.byRegion().map(r => r.count)));
 
-  exportCsv(): void {
-    const rows = [['Member Number', 'Name', 'Plan', 'Grade', 'Status', 'Balance']];
-    for (const m of this.data.members) rows.push([m.memberNumber, m.fullName, m.planName, m.grade, m.status, String(m.balance)]);
-    const csv = rows.map(r => r.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'mwanga-members-report.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+  constructor() { this.load(); }
+
+  private async load(): Promise<void> {
+    try {
+      const [o, p, t, a] = await Promise.all([this.admin.overview(), this.admin.membersByPlan(), this.admin.membersByTown(), this.admin.agents()]);
+      this.overview.set(o); this.byPlan.set(p); this.byAgent.set(a);
+      this.byRegion.set(t.map(x => ({ region: x.town, count: x.members })));
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async exportCsv(): Promise<void> {
+    this.exporting.set(true);
+    try {
+      const members = await this.admin.allMembersForExport();
+      const rows: (string | number)[][] = [['Member Number', 'Name', 'Phone', 'Email', 'Plan', 'Grade', 'Status', 'Balance (Ksh)', 'Joined']];
+      for (const m of members) rows.push([m.memberNumber, m.fullName, m.phone, m.email, m.planName, m.grade, m.status, m.balance, m.joinedDate]);
+      const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mwanga-members-report.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      this.notify.success(`Exported ${members.length} members.`);
+    } catch (e: any) {
+      this.notify.error(e.message);
+    } finally {
+      this.exporting.set(false);
+    }
   }
 }

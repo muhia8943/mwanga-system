@@ -9,3 +9,4 @@ export * from './claim.model';
 export * from './document.model';
 export * from './notification.model';
 export * from './audit-log.model';
+export * from './admin.model';

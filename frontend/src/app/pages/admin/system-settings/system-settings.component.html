@@ -1,58 +1,83 @@
-<app-page-header title="System Settings" subtitle="Configure platform-wide defaults and behavior."></app-page-header>
+<app-page-header title="System Settings" subtitle="Configure platform-wide defaults and run billing tasks."></app-page-header>
 
-<div class="tabs">
-  <button class="tab" [class.active]="activeTab() === 'general'" (click)="activeTab.set('general')">General</button>
-  <button class="tab" [class.active]="activeTab() === 'notifications'" (click)="activeTab.set('notifications')">Notifications</button>
-  <button class="tab" [class.active]="activeTab() === 'financial'" (click)="activeTab.set('financial')">Financial</button>
-  <button class="tab" [class.active]="activeTab() === 'security'" (click)="activeTab.set('security')">Security</button>
-</div>
+<app-loading-spinner *ngIf="loading()"></app-loading-spinner>
 
-<div class="card">
-  <div *ngIf="activeTab() === 'general'">
-    <div class="field">
-      <label>Organization Name</label>
-      <input type="text" [(ngModel)]="organizationName" />
-    </div>
-    <div class="form-row">
-      <div class="field">
-        <label>Support Email</label>
-        <input type="email" [(ngModel)]="supportEmail" />
-      </div>
-      <div class="field">
-        <label>Support Phone</label>
-        <input type="text" [(ngModel)]="supportPhone" />
-      </div>
-    </div>
+<ng-container *ngIf="!loading()">
+  <div class="tabs">
+    <button class="tab" [class.active]="activeTab() === 'general'" (click)="activeTab.set('general')">General</button>
+    <button class="tab" [class.active]="activeTab() === 'notifications'" (click)="activeTab.set('notifications')">Reminders</button>
+    <button class="tab" [class.active]="activeTab() === 'financial'" (click)="activeTab.set('financial')">Financial</button>
+    <button class="tab" [class.active]="activeTab() === 'security'" (click)="activeTab.set('security')">Access</button>
   </div>
 
-  <div *ngIf="activeTab() === 'notifications'">
-    <label class="toggle-row"><input type="checkbox" [(ngModel)]="smsNotifications" /> SMS notifications to members</label>
-    <label class="toggle-row"><input type="checkbox" [(ngModel)]="emailNotifications" /> Email notifications to members</label>
-    <div class="field">
-      <label>Payment Reminder (days before due date)</label>
-      <input type="number" [(ngModel)]="paymentReminderDays" min="1" />
-    </div>
-  </div>
-
-  <div *ngIf="activeTab() === 'financial'">
-    <div class="form-row">
+  <div class="card">
+    <div *ngIf="activeTab() === 'general'">
       <div class="field">
-        <label>Registration Fee (Ksh)</label>
-        <input type="number" [(ngModel)]="registrationFee" min="0" />
+        <label>Organization Name</label>
+        <input type="text" [(ngModel)]="form.organization_name" />
       </div>
-      <div class="field">
-        <label>Auto-suspend After (days overdue)</label>
-        <input type="number" [(ngModel)]="autoSuspendOverdueDays" min="1" />
+      <div class="form-row">
+        <div class="field">
+          <label>Support Email</label>
+          <input type="email" [(ngModel)]="form.support_email" />
+        </div>
+        <div class="field">
+          <label>Support Phone</label>
+          <input type="text" [(ngModel)]="form.support_phone" />
+        </div>
       </div>
     </div>
+
+    <div *ngIf="activeTab() === 'notifications'">
+      <div class="field">
+        <label>Payment reminder window (days before the due date)</label>
+        <input type="number" [(ngModel)]="form.payment_reminder_days" min="1" />
+      </div>
+      <p class="hint">Reminders appear in each member's Notifications page. SMS and email sending is not set up yet.</p>
+    </div>
+
+    <div *ngIf="activeTab() === 'financial'">
+      <div class="form-row">
+        <div class="field">
+          <label>Registration Fee (Ksh)</label>
+          <input type="number" [(ngModel)]="form.registration_fee" min="0" />
+        </div>
+        <div class="field">
+          <label>Auto-suspend after (days overdue)</label>
+          <input type="number" [(ngModel)]="form.auto_suspend_overdue_days" min="1" />
+        </div>
+      </div>
+      <p class="hint">The registration fee is applied to members that agents register from now on.</p>
+    </div>
+
+    <div *ngIf="activeTab() === 'security'">
+      <label class="toggle-row"><input type="checkbox" [(ngModel)]="form.maintenance_mode" /> Maintenance mode (members and agents cannot use the portal)</label>
+      <p class="hint">While this is on, members and agents are signed out when they open a page. Admins are never locked out.</p>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" [disabled]="saving()" (click)="save()">{{ saving() ? 'Saving…' : 'Save Settings' }}</button>
+    </div>
   </div>
 
-  <div *ngIf="activeTab() === 'security'">
-    <label class="toggle-row"><input type="checkbox" [(ngModel)]="maintenanceMode" /> Maintenance mode (blocks member/agent login)</label>
-    <p class="hint">Enabling maintenance mode signs out all non-admin users and shows a maintenance notice.</p>
+  <div class="card billing">
+    <h3>Billing tasks</h3>
+    <p class="hint">These run on demand. They can also be scheduled in the database (see <code>06_admin.sql</code>).</p>
+    <div class="task-row" *ngFor="let t of tasks">
+      <div>
+        <strong>{{ taskInfo[t].label }}</strong>
+        <small>{{ taskInfo[t].help }}</small>
+      </div>
+      <button class="btn btn-sm btn-outline" [disabled]="running() !== null" (click)="confirmTask.set(t)">{{ running() === t ? 'Running…' : 'Run' }}</button>
+    </div>
   </div>
+</ng-container>
 
-  <div class="actions">
-    <button class="btn btn-primary" (click)="save()">Save Settings</button>
-  </div>
-</div>
+<app-confirm-dialog
+  [open]="confirmTask() !== null"
+  title="Run billing task"
+  [message]="confirmTask() ? taskInfo[confirmTask()!].help : ''"
+  confirmLabel="Run now"
+  (confirmed)="runTask()"
+  (cancelled)="confirmTask.set(null)">
+</app-confirm-dialog>
